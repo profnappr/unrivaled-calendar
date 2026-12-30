@@ -13,12 +13,15 @@ URL = "https://www.unrivaled.basketball/schedule"
 YEAR = "2027"
 HERE = Path(__file__).parent
 STATE, ICS = HERE / "events.json", HERE / "unrivaled-2027.ics"
-PT, ET = ZoneInfo("America/Los_Angeles"), ZoneInfo("America/New_York")
+ET = ZoneInfo("America/New_York")
+ZONES = {"E": ET, "C": ZoneInfo("America/Chicago"), "M": ZoneInfo("America/Denver"),
+         "P": ZoneInfo("America/Los_Angeles")}
 TEAMS = "Phantom|Mist|Vinyl|Breeze|Rose|Lunar Owls|Hive|Laces"
 TIME = r"\d{1,2}:\d\d [AP]M"
-# Every tip time is shown in Pacific first, then sometimes in local time.
-PT_TIME = re.compile(rf"\|({TIME})(?=\|PT\||\|{TIME} [ECM]T\|)")
-GAME = re.compile(rf"(?=\|({TEAMS})\|({TIME})\|PT\|(?:{TIME} [ECM]T\|)?({TEAMS})\|)")
+ZONE = r"[ECMP][SD]?T|AK[SD]?T|HS?T|UTC|GMT"
+# The page shows the time in the visitor's own zone (guessed from their location),
+# then the arena's time only when that is different. The arena's time is the one to trust.
+TIP = re.compile(rf"(?<=\|)({TIME})\|(?:(?:{ZONE})\|)?(?:({TIME}) ([ECMP])[SD]?T\|)?")
 ICONS = {"Phantom": "👻", "Mist": "🌫️", "Vinyl": "💿", "Breeze": "🍃",
          "Rose": "🌹", "Lunar Owls": "🦉", "Hive": "🐝", "Laces": "👟"}
 ROUNDS = {"02-18": "Round 1", "02-19": "Round 2 & Quarterfinals", "02-20": "Semifinals & Final"}
@@ -54,30 +57,32 @@ def parse_night(day, raw):
     place = ", ".join(head[at:at + 2]) if at is not None else ""
     label = " - ".join(t for t in head[:at] if t not in ("Tour stop", "Bracket to be announced"))
 
-    games = {}
-    for a, t, b in GAME.findall(text):
-        games.setdefault(t, []).append((a, b))
+    shown_in = re.search(rf"\|({ZONE})\|", text)
     versus = re.findall(rf"\|({TEAMS})\|vs\|(?=({TEAMS})\|)", text)
     solo = "1 on 1" in text
-    out, times = [], list(dict.fromkeys(PT_TIME.findall(text)))
+    out, times = [], list(TIP.finditer(text))
     if solo:
         times = times[:1]
-    for n, t in enumerate(times, 1):
-        start = datetime.strptime(f"{day} {t}", "%Y-%m-%d %I:%M %p").replace(tzinfo=PT)
+    for n, tip in enumerate(times, 1):
+        clock, zone = tip[2] or tip[1], tip[3] or (shown_in[1][0] if shown_in else "")
+        if zone not in ZONES:
+            return []  # reported as unreadable
+        start = datetime.strptime(f"{day} {clock}", "%Y-%m-%d %I:%M %p").replace(tzinfo=ZONES[zone])
+        left = re.search(rf"\|({TEAMS})\|$", text[:tip.start()])
+        right = re.match(rf"({TEAMS})\|", text[tip.end():])
         base = {"day": day, "start": start.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
                 "minutes": 90, "place": place, "note": label, "link": URL}
-        before = text[:text.index(f"|{t}|")]
-        session = max([int(x) for x in re.findall(r"\|Session (\d)(?=\|)", before)], default=0)
+        session = max([int(x) for x in re.findall(r"\|Session (\d)(?=\|)", text[:tip.start()])], default=0)
         base["tv"] = channels.get(session) or channels[0]
         if solo:
             name = ROUNDS.get(day[5:], "")
             out.append({**base, "uid": f"1v1-{day}", "minutes": 180,
                         "title": "🏆 1-on-1 Tournament" + (f": {name}" if name else "")})
-        elif t in games:
-            for a, b in games[t]:
-                uid = f"{a}-{b}-{day}".replace(" ", "").lower()
-                out.append({**base, "uid": uid, "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]}",
-                            "link": URL.replace("/schedule", pages[a, b]) if (a, b) in pages else URL})
+        elif left and right:
+            a, b = left[1], right[1]
+            uid = f"{a}-{b}-{day}".replace(" ", "").lower()
+            out.append({**base, "uid": uid, "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]}",
+                        "link": URL.replace("/schedule", pages[a, b]) if (a, b) in pages else URL})
         else:
             note = label
             if versus:
@@ -173,6 +178,8 @@ def main():
     print(f"{len(events)} events")
     if problems:
         print("Could not read these nights, kept old info:", ", ".join(problems))
+        first = re.search(rf'<article id="night-{problems[0]}.*?</article>', page, re.S)
+        print("The page shows:", text_of(first[0])[:800] if first else "nothing")
         sys.exit(2)
 
 

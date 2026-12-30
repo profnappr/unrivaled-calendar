@@ -1,1 +1,13 @@
-# unrivaled-calendar
+# Unrivaled 2027 calendar
+
+Subscribe with this link (don't download it):
+
+```
+https://raw.githubusercontent.com/profnappr/unrivaled-calendar/main/unrivaled-2027.ics
+```
+
+- **Google** (computer): Other calendars **+** > **From URL**
+- **Outlook** (web): **Add calendar** > **Subscribe from web**
+- **Apple** (iPhone): Calendar app > **Calendars** > **Add Calendar** > **Add Subscription Calendar**
+
+Checked every 6 hours against the [official schedule](https://www.unrivaled.basketball/schedule). Unofficial fan calendar.

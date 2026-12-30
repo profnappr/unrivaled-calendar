@@ -1,0 +1,27 @@
+name: Update calendar
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: run
+        run: python3 update.py
+        continue-on-error: true
+      - name: Save changes
+        run: |
+          # The weekly stamp stops GitHub pausing the schedule after 60 quiet days.
+          date -u +%G-week-%V > last-checked.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add unrivaled-2027.ics events.json last-checked.txt
+          git diff --cached --quiet || (git commit -m "Update calendar" && git push)
+      - name: Report problems
+        if: steps.run.outcome == 'failure'
+        run: echo "The schedule page could not be fully read. See the earlier step." && exit 1

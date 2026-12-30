@@ -1,4 +1,4 @@
-"""Rebuild unrivaled-2027.ics from the official Unrivaled schedule page.
+"""Rebuild unrivaled-2027.ics and teams/*.ics from the official Unrivaled schedule page.
 
 Usage: python update.py [saved_page.html]
 Past games are kept from events.json. Exit 1 = nothing changed because the page
@@ -13,6 +13,7 @@ URL = "https://www.unrivaled.basketball/schedule"
 YEAR = "2027"
 HERE = Path(__file__).parent
 STATE, ICS = HERE / "events.json", HERE / "unrivaled-2027.ics"
+TEAM_DIR = HERE / "teams"
 ET = ZoneInfo("America/New_York")
 ZONES = {"E": ET, "C": ZoneInfo("America/Chicago"), "M": ZoneInfo("America/Denver"),
          "P": ZoneInfo("America/Los_Angeles")}
@@ -88,7 +89,7 @@ def parse_night(day, raw):
             if versus:
                 note += "\nPossible matchups:\n" + "\n".join(
                     f"{ICONS[a]} {a} vs {b} {ICONS[b]}" for a, b in versus)
-            out.append({**base, "uid": f"tbd-{day}-{n}", "note": note,
+            out.append({**base, "uid": f"tbd-{day}-{n}", "note": note, "pairs": versus,
                         "title": f"🏀 Matchup TBD (Game {n})"})
     return out
 
@@ -137,19 +138,43 @@ def fold(line):
     return out + [cur]
 
 
-def ics(events):
+def for_team(events, team):
+    """One team's games. A set matchup with no time yet becomes a single all-day event."""
+    out = [e for e in events if re.search(rf"\b{team}\b", e["title"])]
+    open_slots = {}
+    for e in events:
+        for a, b in e.get("pairs", []):
+            if team in (a, b):
+                open_slots.setdefault((e["day"], a, b), []).append(e)
+    for (day, a, b), slots in open_slots.items():
+        times = [datetime.strptime(e["start"], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+                 .astimezone(ET).strftime("%I:%M %p").lstrip("0") for e in slots]
+        out.append({**slots[0], "all_day": True, "uid": f"{a}-{b}-{day}".replace(" ", "").lower(),
+                    "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]} (time TBD)", "tv": "Channel depends on the time",
+                    "note": "Possible times: " + ", ".join(times) + " ET",
+                    "stamp": max(e["stamp"] for e in slots)})
+    return sorted(out, key=lambda e: e["start"])
+
+
+def ics(events, name="Unrivaled 2027", about="Every Unrivaled game"):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Unrivaled 2027//EN", "CALSCALE:GREGORIAN",
-             "METHOD:PUBLISH", "X-WR-CALNAME:Unrivaled 2027",
-             "X-WR-CALDESC:Every Unrivaled game in your own time zone. Unofficial fan calendar.",
+             "METHOD:PUBLISH", "X-WR-CALNAME:" + esc(name),
+             f"X-WR-CALDESC:{about} in your own time zone. Unofficial fan calendar.",
              "COLOR:purple", "X-APPLE-CALENDAR-COLOR:#6D3BD1",
              "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"]
     for e in events:
         start = datetime.strptime(e["start"], "%Y%m%dT%H%M%SZ")
         end = start + timedelta(minutes=e["minutes"])
+        when = [f"DTSTART:{e['start']}", f"DTEND:{end:%Y%m%dT%H%M%SZ}"]
+        ending = " End time is estimated."
+        if e.get("all_day"):
+            day = datetime.strptime(e["day"], "%Y-%m-%d")
+            when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
+            ending = ""
         note = "\n".join(filter(None, [e["tv"] and "📺 " + e["tv"], e["note"], "", e["link"],
-                                       "Unofficial fan calendar. End time is estimated."]))
+                                       "Unofficial fan calendar." + ending]))
         lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@unrivaled-2027-calendar", f"DTSTAMP:{e['stamp']}",
-                  f"DTSTART:{e['start']}", f"DTEND:{end:%Y%m%dT%H%M%SZ}", "URL:" + e["link"],
+                  *when, "URL:" + e["link"],
                   "SUMMARY:" + esc(e["title"]),
                   "LOCATION:" + esc(e["place"]), "DESCRIPTION:" + esc(note),
                   "TRANSP:TRANSPARENT", "END:VEVENT"]
@@ -175,6 +200,11 @@ def main():
         e["stamp"] = was["stamp"] if same else now.strftime("%Y%m%dT%H%M%SZ")
     STATE.write_text(json.dumps(events, indent=1) + "\n")
     ICS.write_text(ics(events), encoding="utf-8", newline="")
+    TEAM_DIR.mkdir(exist_ok=True)
+    for team in ICONS:
+        path = TEAM_DIR / (team.lower().replace(" ", "-") + ".ics")
+        path.write_text(ics(for_team(events, team), f"Unrivaled 2027: {team}", f"Every {team} game"),
+                        encoding="utf-8", newline="")
     print(f"{len(events)} events")
     if problems:
         print("Could not read these nights, kept old info:", ", ".join(problems))

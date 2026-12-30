@@ -15,7 +15,16 @@ main{max-width:34rem;margin:auto;padding:clamp(2rem,8vw,4.5rem) 1.25rem 2rem}
 h1{font-size:clamp(2.1rem,9vw,3rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;margin:0 0 .9rem;text-wrap:balance}
 p{margin:0}
 .lead{color:var(--soft);font-size:1.1rem}
-#add{display:grid;gap:.65rem;margin:2rem 0 .9rem}
+#add{display:grid;gap:.65rem;margin:1.5rem 0 .9rem}
+fieldset{border:0;margin:2rem 0 0;padding:0;min-width:0}
+legend{font-weight:650;padding:0;margin-bottom:.6rem}
+#teams{display:flex;flex-wrap:wrap;gap:.5rem}
+#teams label{position:relative}
+#teams input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#teams span{display:block;padding:.6rem .9rem;border:1px solid var(--line);border-radius:2rem;background:var(--card);line-height:1.25}
+#teams label:hover span{border-color:var(--main)}
+#teams :checked+span{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);color:var(--main);font-weight:650}
+#teams :focus-visible+span{outline:3px solid var(--main);outline-offset:2px}
 .btn{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.75rem;padding:.6rem 1.15rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card);color:inherit;text-decoration:none;font:inherit;font-weight:650;font-size:1.08rem;text-align:left;width:100%;cursor:pointer}
 .btn small{font-weight:400;font-size:.88rem;color:var(--soft);text-align:right}
 .btn:hover{border-color:var(--main)}
@@ -38,6 +47,11 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
   <h1>Every Unrivaled game on your calendar</h1>
   <p class="lead">2027 tip times in your time zone, with where to watch. Changes show up on their own.</p>
 
+  <fieldset>
+    <legend>Who do you want to follow?</legend>
+    <div id="teams"></div>
+  </fieldset>
+
   <div id="add">
     <a class="btn" id="apple">Apple Calendar <small>iPhone, iPad, Mac</small></a>
     <a class="btn" id="google" target="_blank" rel="noopener">Google Calendar <small>Use a computer</small></a>
@@ -56,13 +70,32 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
 </main>
 <script>
 const base = "https://raw.githubusercontent.com/profnappr/unrivaled-calendar/main/";
-const feed = base + "unrivaled-2027.ics", webcal = feed.replace("https:", "webcal:");
+const teams = { Phantom: "👻", Mist: "🌫️", Vinyl: "💿", Breeze: "🍃", Rose: "🌹", "Lunar Owls": "🦉", Hive: "🐝", Laces: "👟" };
+const slug = t => t.toLowerCase().replace(" ", "-");
+let team = Object.keys(teams).find(t => "#" + slug(t) === location.hash) || "", feed, games = [];
 const $ = id => document.getElementById(id), enc = encodeURIComponent;
-const outlook = host => `https://${host}/calendar/0/addfromweb?url=${enc(feed)}&name=${enc("Unrivaled 2027")}`;
-$("apple").href = webcal;
-$("google").href = "https://calendar.google.com/calendar/r?cid=" + enc(webcal);
-$("outlook").href = outlook("outlook.live.com");
-$("work").href = outlook("outlook.office.com");
+
+function choose(t) {
+  team = t;
+  feed = base + (t ? `teams/${slug(t)}.ics` : "unrivaled-2027.ics");
+  const webcal = feed.replace("https:", "webcal:"), name = "Unrivaled 2027" + (t && ": " + t);
+  const outlook = host => `https://${host}/calendar/0/addfromweb?url=${enc(feed)}&name=${enc(name)}`;
+  $("apple").href = webcal;
+  $("google").href = "https://calendar.google.com/calendar/r?cid=" + enc(webcal);
+  $("outlook").href = outlook("outlook.live.com");
+  $("work").href = outlook("outlook.office.com");
+  $("said").textContent = "";
+  showGames();
+}
+
+for (const t of ["", ...Object.keys(teams)]) {
+  const label = document.createElement("label"), input = document.createElement("input"), text = document.createElement("span");
+  Object.assign(input, { type: "radio", name: "team", checked: t === team });
+  input.onchange = () => { history.replaceState(null, "", t ? "#" + slug(t) : location.pathname); choose(t); };
+  text.textContent = t ? `${teams[t]} ${t}` : "🏀 All teams";
+  label.append(input, text);
+  $("teams").append(label);
+}
 const ua = navigator.userAgent;
 $(/iPhone|iPad|Macintosh/.test(ua) ? "apple" : /Windows/.test(ua) ? "outlook" : "google").classList.add("first");
 
@@ -71,7 +104,10 @@ $("copy").onclick = async () => {
   catch { prompt("Copy this link:", feed); }
 };
 
-fetch(base + "events.json").then(r => r.json()).then(all => {
+function showGames() {
+  $("games").replaceChildren();
+  $("next").hidden = true;
+  const all = games.filter(e => e.title.includes(team));
   const at = s => new Date(s.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, "$1-$2-$3T$4:$5:$6Z"));
   const soon = all.filter(e => +at(e.start) + e.minutes * 6e4 > Date.now()).slice(0, 4);
   if (!soon.length) return;
@@ -89,7 +125,10 @@ fetch(base + "events.json").then(r => r.json()).then(all => {
   }
   $("zone").textContent = "Times shown for " + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ");
   $("next").hidden = false;
-}).catch(() => {});
+}
+
+choose(team);
+fetch(base + "events.json").then(r => r.json()).then(all => { games = all; showGames(); }).catch(() => {});
 </script>
 </body>
 </html>

@@ -668,8 +668,26 @@
   "link": "https://www.unrivaled.basketball/schedule",
   "tv": "truTV \u00b7 HBO Max",
   "uid": "tbd-2027-03-05-1",
+  "pairs": [
+   [
+    "Breeze",
+    "Vinyl"
+   ],
+   [
+    "Hive",
+    "Lunar Owls"
+   ],
+   [
+    "Laces",
+    "Phantom"
+   ],
+   [
+    "Mist",
+    "Rose"
+   ]
+  ],
   "title": "\ud83c\udfc0 Matchup TBD (Game 1)",
-  "stamp": "20261230T215628Z"
+  "stamp": "20261230T235943Z"
  },
  {
   "day": "2027-03-05",
@@ -680,8 +698,26 @@
   "link": "https://www.unrivaled.basketball/schedule",
   "tv": "truTV \u00b7 HBO Max",
   "uid": "tbd-2027-03-05-2",
+  "pairs": [
+   [
+    "Breeze",
+    "Vinyl"
+   ],
+   [
+    "Hive",
+    "Lunar Owls"
+   ],
+   [
+    "Laces",
+    "Phantom"
+   ],
+   [
+    "Mist",
+    "Rose"
+   ]
+  ],
   "title": "\ud83c\udfc0 Matchup TBD (Game 2)",
-  "stamp": "20261230T215628Z"
+  "stamp": "20261230T235943Z"
  },
  {
   "day": "2027-03-05",
@@ -692,8 +728,26 @@
   "link": "https://www.unrivaled.basketball/schedule",
   "tv": "TNT \u00b7 truTV \u00b7 HBO Max",
   "uid": "tbd-2027-03-05-3",
+  "pairs": [
+   [
+    "Breeze",
+    "Vinyl"
+   ],
+   [
+    "Hive",
+    "Lunar Owls"
+   ],
+   [
+    "Laces",
+    "Phantom"
+   ],
+   [
+    "Mist",
+    "Rose"
+   ]
+  ],
   "title": "\ud83c\udfc0 Matchup TBD (Game 3)",
-  "stamp": "20261230T215628Z"
+  "stamp": "20261230T235943Z"
  },
  {
   "day": "2027-03-05",
@@ -704,7 +758,25 @@
   "link": "https://www.unrivaled.basketball/schedule",
   "tv": "TNT \u00b7 truTV \u00b7 HBO Max",
   "uid": "tbd-2027-03-05-4",
+  "pairs": [
+   [
+    "Breeze",
+    "Vinyl"
+   ],
+   [
+    "Hive",
+    "Lunar Owls"
+   ],
+   [
+    "Laces",
+    "Phantom"
+   ],
+   [
+    "Mist",
+    "Rose"
+   ]
+  ],
   "title": "\ud83c\udfc0 Matchup TBD (Game 4)",
-  "stamp": "20261230T215628Z"
+  "stamp": "20261230T235943Z"
  }
 ]

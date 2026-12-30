@@ -19,6 +19,8 @@ TIME = r"\d{1,2}:\d\d [AP]M"
 # Every tip time is shown in Pacific first, then sometimes in local time.
 PT_TIME = re.compile(rf"\|({TIME})(?=\|PT\||\|{TIME} [ECM]T\|)")
 GAME = re.compile(rf"(?=\|({TEAMS})\|({TIME})\|PT\|(?:{TIME} [ECM]T\|)?({TEAMS})\|)")
+ICONS = {"Phantom": "👻", "Mist": "🌫️", "Vinyl": "💿", "Breeze": "🍃",
+         "Rose": "🌹", "Lunar Owls": "🦉", "Hive": "🐝", "Laces": "👟"}
 ROUNDS = {"02-18": "Round 1", "02-19": "Round 2 & Quarterfinals", "02-20": "Semifinals & Final"}
 
 
@@ -29,8 +31,19 @@ def text_of(raw):
     return "|" + re.sub(r"[|\s]*\|[|\s]*", "|", raw).strip("| \n") + "|"
 
 
+def networks(raw):
+    """Channel logos, as {session number: "TNT · truTV · HBO Max"} (0 = whole night)."""
+    parts = re.split(r">Session (\d)<", raw)
+    found = {0: parts[0], **{int(n): p for n, p in zip(parts[1::2], parts[2::2])}}
+    return {n: " · ".join(dict.fromkeys(re.findall(r'<img[^>]*alt="(TNT|truTV|HBO Max)"', p)))
+            for n, p in found.items()}
+
+
 def parse_night(day, raw):
     text = text_of(raw)
+    channels = networks(raw)
+    pages = {(a, b): path for a, b, path in
+             re.findall(rf'aria-label="({TEAMS}) vs ({TEAMS})[^"]*" href="(/game/\w+)"', raw)}
     tokens = text.strip("|").replace("|,|", ", ").split("|")[3:]  # drop weekday, day, month
     head = []
     for tok in tokens:
@@ -52,21 +65,26 @@ def parse_night(day, raw):
     for n, t in enumerate(times, 1):
         start = datetime.strptime(f"{day} {t}", "%Y-%m-%d %I:%M %p").replace(tzinfo=PT)
         base = {"day": day, "start": start.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-                "minutes": 90, "place": place, "note": label}
+                "minutes": 90, "place": place, "note": label, "link": URL}
+        before = text[:text.index(f"|{t}|")]
+        session = max([int(x) for x in re.findall(r"\|Session (\d)(?=\|)", before)], default=0)
+        base["tv"] = channels.get(session) or channels[0]
         if solo:
             name = ROUNDS.get(day[5:], "")
             out.append({**base, "uid": f"1v1-{day}", "minutes": 180,
-                        "title": "Unrivaled 1-on-1 Tournament" + (f": {name}" if name else "")})
+                        "title": "🏆 1-on-1 Tournament" + (f": {name}" if name else "")})
         elif t in games:
             for a, b in games[t]:
                 uid = f"{a}-{b}-{day}".replace(" ", "").lower()
-                out.append({**base, "uid": uid, "title": f"Unrivaled: {a} vs {b}"})
+                out.append({**base, "uid": uid, "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]}",
+                            "link": URL.replace("/schedule", pages[a, b]) if (a, b) in pages else URL})
         else:
             note = label
             if versus:
-                note += ". Matchups that day: " + "; ".join(f"{a} vs {b}" for a, b in versus)
+                note += "\nPossible matchups:\n" + "\n".join(
+                    f"{ICONS[a]} {a} vs {b} {ICONS[b]}" for a, b in versus)
             out.append({**base, "uid": f"tbd-{day}-{n}", "note": note,
-                        "title": "Unrivaled: " + (f"{label} - " if label else "") + f"Game {n} (matchup TBD)"})
+                        "title": f"🏀 Matchup TBD (Game {n})"})
     return out
 
 
@@ -87,6 +105,11 @@ def merge(old, page, today):
             events += before
             if day != today:
                 problems.append(day)
+    # If the page stops showing a channel once a game starts, keep the one we had.
+    known = {e["uid"]: e for e in old}
+    for e in events:
+        for key in ("tv", "place"):
+            e[key] = e.get(key) or known.get(e["uid"], {}).get(key, "")
     # Nights no longer on the page: keep past ones, drop future ones (moved/cancelled).
     events += [e for e in old if e["day"] not in nights and e["day"] <= today]
     ahead = lambda evs: sum(e["day"] > today for e in evs)
@@ -112,14 +135,17 @@ def fold(line):
 def ics(events):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Unrivaled 2027//EN", "CALSCALE:GREGORIAN",
              "METHOD:PUBLISH", "X-WR-CALNAME:Unrivaled 2027",
+             "X-WR-CALDESC:Every Unrivaled game in your own time zone. Unofficial fan calendar.",
+             "COLOR:purple", "X-APPLE-CALENDAR-COLOR:#6D3BD1",
              "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"]
     for e in events:
         start = datetime.strptime(e["start"], "%Y%m%dT%H%M%SZ")
         end = start + timedelta(minutes=e["minutes"])
-        note = "\n".join(filter(None, [e["note"], "End time is estimated.",
-                                       "Watch: TNT / truTV / HBO Max (check listings)", URL]))
+        note = "\n".join(filter(None, [e["tv"] and "📺 " + e["tv"], e["note"], "", e["link"],
+                                       "Unofficial fan calendar. End time is estimated."]))
         lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@unrivaled-2027-calendar", f"DTSTAMP:{e['stamp']}",
-                  f"DTSTART:{e['start']}", f"DTEND:{end:%Y%m%dT%H%M%SZ}", "SUMMARY:" + esc(e["title"]),
+                  f"DTSTART:{e['start']}", f"DTEND:{end:%Y%m%dT%H%M%SZ}", "URL:" + e["link"],
+                  "SUMMARY:" + esc(e["title"]),
                   "LOCATION:" + esc(e["place"]), "DESCRIPTION:" + esc(note),
                   "TRANSP:TRANSPARENT", "END:VEVENT"]
     lines.append("END:VCALENDAR")

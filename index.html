@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unrivaled 2027 fan calendar</title>
+<meta name="description" content="Add every Unrivaled 2027 game to Apple, Google or Outlook. Unofficial fan calendar.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
+<style>
+:root{--bg:#f6f4fa;--card:#fff;--ink:#1c1230;--soft:#625a73;--line:#ded8e9;--main:#5a2bb8;--on:#fff;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#130d20;--card:#1f1733;--ink:#f5f1ff;--soft:#b3a9c9;--line:#382c55;--main:#b99bff;--on:#180d30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:34rem;margin:auto;padding:clamp(2rem,8vw,4.5rem) 1.25rem 2rem}
+h1{font-size:clamp(2.1rem,9vw,3.25rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;margin:0 0 .9rem;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--soft);font-size:1.1rem}
+#add{display:grid;gap:.65rem;margin:2rem 0 .9rem}
+.btn{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.75rem;padding:.6rem 1.15rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card);color:inherit;text-decoration:none;font:inherit;font-weight:650;font-size:1.08rem;text-align:left;width:100%;cursor:pointer}
+.btn small{font-weight:400;font-size:.88rem;color:var(--soft);text-align:right}
+.btn:hover{border-color:var(--main)}
+.btn.first{order:-1;background:var(--main);border-color:var(--main);color:var(--on)}
+.btn.first small{color:inherit}
+:focus-visible{outline:3px solid var(--main);outline-offset:3px}
+.quiet{color:var(--soft);font-size:.92rem}
+.quiet a,.quiet button{color:var(--main);font:inherit;background:none;border:0;padding:.35rem 0;text-decoration:underline;cursor:pointer}
+h2{font-size:1.15rem;margin:3rem 0 .25rem}
+ul{list-style:none;margin:.6rem 0 0;padding:0}
+li{display:grid;grid-template-columns:6.2rem 1fr;gap:1rem;padding:.85rem 0;border-top:1px solid var(--line)}
+li b{display:block;font-weight:650}
+li time{font-variant-numeric:tabular-nums;line-height:1.5}
+li span{color:var(--soft);font-size:.92rem;display:block}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Every Unrivaled game, <br>on your calendar</h1>
+  <p class="lead">2027 tip times in your time zone, with where to watch. Changes show up on their own.</p>
+
+  <div id="add">
+    <a class="btn" id="apple">Apple Calendar <small>iPhone, iPad, Mac</small></a>
+    <a class="btn" id="google" target="_blank" rel="noopener">Google Calendar <small>Use a computer</small></a>
+    <a class="btn" id="outlook" target="_blank" rel="noopener">Outlook <small>Personal</small></a>
+    <a class="btn" id="work" target="_blank" rel="noopener">Outlook <small>Work or school</small></a>
+  </div>
+  <p class="quiet">Using something else? <button id="copy" type="button">Copy the calendar link</button> <span id="said" role="status"></span></p>
+
+  <section id="next" hidden>
+    <h2>Next up</h2>
+    <p class="quiet" id="zone"></p>
+    <ul id="games"></ul>
+  </section>
+
+  <footer class="quiet">Unofficial fan calendar, not affiliated with Unrivaled. Dates come from the <a href="https://www.unrivaled.basketball/schedule">official schedule</a>.</footer>
+</main>
+<script>
+const base = "https://raw.githubusercontent.com/profnappr/unrivaled-calendar/main/";
+const feed = base + "unrivaled-2027.ics", webcal = feed.replace("https:", "webcal:");
+const $ = id => document.getElementById(id), enc = encodeURIComponent;
+const outlook = host => `https://${host}/calendar/0/addfromweb?url=${enc(feed)}&name=${enc("Unrivaled 2027")}`;
+$("apple").href = webcal;
+$("google").href = "https://calendar.google.com/calendar/r?cid=" + enc(webcal);
+$("outlook").href = outlook("outlook.live.com");
+$("work").href = outlook("outlook.office.com");
+const ua = navigator.userAgent;
+$(/iPhone|iPad|Macintosh/.test(ua) ? "apple" : /Windows/.test(ua) ? "outlook" : "google").classList.add("first");
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(feed); $("said").textContent = "Copied."; }
+  catch { prompt("Copy this link:", feed); }
+};
+
+fetch(base + "events.json").then(r => r.json()).then(all => {
+  const at = s => new Date(s.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, "$1-$2-$3T$4:$5:$6Z"));
+  const soon = all.filter(e => +at(e.start) + e.minutes * 6e4 > Date.now()).slice(0, 4);
+  if (!soon.length) return;
+  for (const e of soon) {
+    const d = at(e.start), li = document.createElement("li"), when = document.createElement("time"), what = document.createElement("div");
+    const add = (box, tag, text) => { const n = document.createElement(tag); n.textContent = text; box.append(n); };
+    when.dateTime = d.toISOString();
+    add(when, "b", d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }));
+    add(when, "span", d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+    add(what, "b", e.title);
+    add(what, "span", e.tv);
+    add(what, "span", e.place);
+    li.append(when, what);
+    $("games").append(li);
+  }
+  $("zone").textContent = "Times shown for " + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ");
+  $("next").hidden = false;
+}).catch(() => {});
+</script>
+</body>
+</html>

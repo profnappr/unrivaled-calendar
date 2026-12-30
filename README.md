@@ -1,6 +1,8 @@
 # Unrivaled 2027 calendar
 
-Subscribe with this link (don't download it):
+**[Add it to your calendar](https://profnappr.github.io/unrivaled-calendar/)**
+
+Or subscribe with this link (don't download it):
 
 ```
 https://raw.githubusercontent.com/profnappr/unrivaled-calendar/main/unrivaled-2027.ics

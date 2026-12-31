@@ -401,7 +401,8 @@ async function picture(e) {
   return new File([blob], e.uid + ".png", { type: "image/png" });
 }
 $("close").onclick = () => $("card").close();
-$("card").onclick = ev => ev.target === $("card") && $("card").close();
+// Tap outside the card to close it. (Must not return false: that would block the links inside.)
+$("card").onclick = ev => { if (ev.target === $("card")) $("card").close(); };
 
 // Home screen: Android can offer a button, iPhone needs the Share menu.
 const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;

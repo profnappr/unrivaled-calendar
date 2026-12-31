@@ -158,7 +158,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
     <p class="dim" id="note"></p>
   </div>
   <div id="links">
-    <a class="btn first" href="https://www.hbomax.com/sports/unrivaled" target="_blank" rel="noopener">Watch <small>HBO Max</small></a>
+    <a class="btn first" id="stream" href="https://www.hbomax.com/sports/unrivaled" target="_blank" rel="noopener">Watch <small>HBO Max</small></a>
     <a class="btn" id="info" target="_blank" rel="noopener">Game info <small>Official site</small></a>
     <a class="btn" href="https://www.reddit.com/r/Unrivaled/new/?f=flair_name%3A%22Game%20Thread%22" target="_blank" rel="noopener">Game threads <small>Reddit</small></a>
     <button class="btn" id="send" type="button" disabled>Share a picture <small id="sent" role="status"></small></button>
@@ -289,6 +289,7 @@ function row(e, whenText, details) {
   return li;
 }
 
+const WATCH = "https://www.hbomax.com/sports/unrivaled";  // for games HBO Max has not listed yet
 let everything = false, shown = "";
 const days = (a, b) => Math.round((new Date(b).setHours(12, 0, 0, 0) - new Date(a).setHours(12, 0, 0, 0)) / 864e5);
 
@@ -319,6 +320,7 @@ function showGames() {
   $("tonight").hidden = !left.length;
   $("watch").hidden = $("reddit").hidden = !today.length;
   if (today.length) {
+    $("watch").href = today[0].watch || WATCH;  // the game that is on, or the next one
     $("when").textContent = today.some(e => at(e.start).getHours() < 17) ? "Today" : "Tonight";
     $("now").replaceChildren(...today.map(e => row(e, [clock(e)], [e.tv])));
   } else if (later.length) {
@@ -354,6 +356,7 @@ function openGame(e) {
   $("place").textContent = e.place;
   $("note").textContent = e.tbd ? "Time announced closer to the game" : e.title.includes("1-on-1") ? "" : e.note.split("\n")[0];
   $("tv").textContent = e.tv;
+  $("stream").href = e.watch || WATCH;
   $("info").href = e.link;
   $("sent").textContent = "";
   $("send").disabled = true;

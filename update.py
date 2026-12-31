@@ -142,6 +142,33 @@ def fetch(url):
     return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
 
 
+def add_watch_links(events, old):
+    """Point each game at its own HBO Max page. HBO lists games a week or two ahead; others get the general page."""
+    try:
+        page = fetch(WATCH)
+    except OSError as err:
+        page = ""
+        print("Could not load HBO Max; keeping the links we have:", err)
+    listed = {}
+    for path, title, start in re.findall(
+            r'"url":"(/sport/[\w/-]+)","title":\{[^{}]*"full":"([^"]*)"\}'
+            r'(?:(?!"__typename").)*?"scheduleDates":\{"startDate":"([^"]+)"[^{}]*\}'
+            r'(?:(?!"__typename").)*?"league":"Unrivaled"', page, re.S):
+        listed[path] = (set(re.findall(TEAMS, title)), datetime.fromisoformat(start.replace("Z", "+00:00")))
+    known = {e["uid"]: e["watch"] for e in old if e.get("watch")}
+    for e in events:
+        teams = set(re.findall(TEAMS, e["title"]))
+        tip = datetime.strptime(e["start"], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        # HBO's start includes the pregame show, so allow for a gap. No teams = the 1-on-1 tournament.
+        near = [(abs(at - tip), path) for path, (who, at) in listed.items()
+                if who == teams and abs(at - tip) <= timedelta(hours=3)]
+        if near and not e["uid"].startswith("tbd-"):
+            e["watch"] = "https://www.hbomax.com" + min(near)[1]
+        elif e["uid"] in known:
+            e["watch"] = known[e["uid"]]
+    print(f"{len(listed)} games listed by HBO Max, {sum('watch' in e for e in events)} games with their own link")
+
+
 def update_players():
     """Save {player: team}, "" for the player pool. False = page looked wrong, old list kept."""
     try:
@@ -210,7 +237,7 @@ def ics(events, name="Unrivaled", about="Every Unrivaled game", remind=False):
             when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
             ending = ""
         note = "\n".join(filter(None, [
-            e["tv"] and "📺 " + e["tv"], e["note"], "▶️ Watch: " + WATCH, "ℹ️ Game info: " + e["link"],
+            e["tv"] and "📺 " + e["tv"], e["note"], "▶️ Watch: " + e.get("watch", WATCH), "ℹ️ Game info: " + e["link"],
             "💬 Reddit game threads: " + REDDIT, "Unofficial fan calendar." + ending]))
         lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@unrivaled-2027-calendar", f"DTSTAMP:{e['stamp']}",
                   *when, "URL:" + e["link"],
@@ -235,6 +262,7 @@ def main():
     events, problems = merge(old, page, now.astimezone(ET).date().isoformat())
     if not events:
         sys.exit("No games found on the page; leaving the calendar alone.")
+    add_watch_links(events, old)
     known = {e["uid"]: e for e in old}
     for e in events:
         was = known.get(e["uid"], {})

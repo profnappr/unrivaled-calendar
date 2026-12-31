@@ -28,7 +28,7 @@
 @font-face{font-family:Barlow;font-weight:600 700;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1,h2,legend,#when,.btn,#find label,li b .name,#top .big,#top .time{font-family:"Barlow Condensed",Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700}
+h1,h2,legend,#when,.btn,#find label,#top .big,#top .time{font-family:"Barlow Condensed",Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700}
 legend small,.btn small{font-family:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:34rem;margin:auto;padding:clamp(2rem,8vw,4.5rem) 1.25rem 2rem}
 h1{font-size:clamp(3rem,14.5vw,4.5rem);line-height:.93;text-transform:uppercase;margin:0 0 .9rem;text-wrap:balance}
@@ -42,8 +42,6 @@ legend small{font-weight:400;font-size:1rem;color:var(--soft)}
 #teams label{position:relative}
 #teams input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .logo{width:1.75em;height:1.75em;object-fit:contain;vertical-align:middle;margin-right:.4em}
-li .logo{width:1.35em;height:1.35em;margin-right:.25em}
-.name{white-space:nowrap}
 #matches small{display:flex;align-items:center}
 #teams span{display:flex;align-items:center;min-height:2.9rem;padding:.4rem .9rem .4rem .6rem;border:1px solid var(--line);border-radius:2rem;background:var(--card);line-height:1.25}
 #teams label:hover span{border-color:var(--main)}
@@ -63,27 +61,25 @@ li .logo{width:1.35em;height:1.35em;margin-right:.25em}
 .quiet a,.quiet button{color:var(--main);font:inherit;background:none;border:0;padding:.35rem 0;text-decoration:underline;cursor:pointer}
 #tonight{margin-top:1.75rem}
 #tonight h2{margin:0 0 .6rem}
-#now{display:grid;gap:.65rem}
-#now li{display:block;padding:0;border-radius:.8rem;overflow:hidden;background:#5a2bb8;color:#fff}
-#now li button{display:block;width:100%}
-#now li button::after{inset:0}
+#now,#games{display:grid;gap:.65rem}
+li{border-radius:.8rem;overflow:hidden;background:#5a2bb8;color:#fff}
 /* Each matchup is split into its two teams' colors. */
 .split{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(100deg,var(--a) 50%,var(--b) calc(50% + 1px))}
 .split>span{display:flex;align-items:center;gap:.55rem;padding:.7rem .9rem;color:var(--c);font:700 1.45rem/1.05 "Barlow Condensed",Barlow,sans-serif}
 .split>span:last-child{flex-direction:row-reverse;text-align:right}
 .split .logo,#top .logo{margin:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
-#now .split .logo{width:3.4rem;height:3.4rem;flex:none}
-@media(max-width:23rem){#now .split .logo{width:2.6rem;height:2.6rem}#now .split>span{padding-inline:.6rem;font-size:1.3rem}}
-#now .solo{display:block;padding:1.2rem .9rem;background:#3d1a85;color:#fff;font:700 1.45rem/1.1 "Barlow Condensed",Barlow,sans-serif}
-#now p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;padding:.55rem .9rem;font-weight:600}
-#now p span{color:#e6dbff;font-weight:400;font-size:.95rem}
+li .split .logo{width:3.4rem;height:3.4rem;flex:none}
+@media(max-width:23rem){li .split .logo{width:2.6rem;height:2.6rem}li .split>span{padding-inline:.6rem;font-size:1.3rem}}
+li .solo{display:block;padding:1.2rem .9rem;background:#3d1a85;color:#fff;font:700 1.45rem/1.1 "Barlow Condensed",Barlow,sans-serif}
+li p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;padding:.55rem .9rem;font-weight:600}
+li .place{flex-basis:100%}
+li p span{color:#e6dbff;font-weight:400;font-size:.95rem}
 #tonight a{display:inline-block;color:inherit;font-weight:650;padding:.5rem 0 .1rem;margin-right:1.25rem}
 li{position:relative}
-li button{all:unset;cursor:pointer}
-li button::after{content:"";position:absolute;inset:0 -.6rem;border-radius:.6rem}
+li button{all:unset;display:block;width:100%;cursor:pointer}
+li button::after{content:"";position:absolute;inset:0}
 li button:hover::after{background:color-mix(in srgb,currentColor 7%,transparent)}
-li button:focus-visible::after{outline:3px solid currentColor}
-li svg{align-self:center;opacity:.55}
+li button:focus-visible::after{outline:3px solid #fff;outline-offset:-5px;border-radius:.7rem}
 dialog{border:0;padding:0;width:min(25rem,calc(100vw - 2rem));max-height:92dvh;border-radius:1.25rem;background:var(--bg);color:var(--ink);overflow:auto;box-shadow:0 1.5rem 4rem #0006}
 dialog::backdrop{background:#0d0719b3}
 #top{position:relative;padding:0 0 1.1rem;background:#5a2bb8;color:#fff;text-align:center}
@@ -109,11 +105,6 @@ dialog::backdrop{background:#0d0719b3}
 #share{margin-top:1.25rem}
 h2{font-size:1.6rem;margin:3rem 0 .25rem}
 ul{list-style:none;margin:.6rem 0 0;padding:0}
-li{display:grid;grid-template-columns:6.2rem 1fr auto;gap:.75rem;padding:.85rem 0;border-top:1px solid var(--line)}
-li b{display:block;font-weight:650}
-li b .name{display:inline-block;color:inherit;font-size:1.25rem;line-height:1.35}
-li time{font-variant-numeric:tabular-nums;line-height:1.5}
-li span{color:var(--soft);font-size:.92rem;display:block}
 footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -178,7 +169,6 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
     <a class="btn first" id="stream" href="https://www.hbomax.com/sports/unrivaled" target="_blank" rel="noopener">Watch <small>HBO Max</small></a>
     <a class="btn" id="info" target="_blank" rel="noopener">Game info <small>Official site</small></a>
     <a class="btn" id="threads" href="https://www.reddit.com/r/Unrivaled/new/?f=flair_name%3A%22Game%20Thread%22" target="_blank" rel="noopener">Game threads <small>Reddit</small></a>
-    <button class="btn" id="send" type="button" disabled>Share a picture <small id="sent" role="status"></small></button>
   </div>
 </dialog>
 <script>
@@ -297,8 +287,8 @@ function split(box, pair) {
   box.setAttribute("aria-label", pair.join(" vs "));
 }
 
-// A big game tile for the top of the page.
-function tile(e, whenText) {
+// A game, in its teams' colors.
+function tile(e, whenText, place) {
   const li = document.createElement("li"), open = document.createElement("button"), top = document.createElement("span");
   const line = document.createElement("p"), tv = document.createElement("span"), pair = pairOf(e);
   if (pair.length === 2) split(top, pair);
@@ -308,32 +298,8 @@ function tile(e, whenText) {
   open.append(top);
   tv.textContent = e.tv;
   line.append(whenText, tv);
+  if (place) line.append(Object.assign(document.createElement("span"), { className: "place", textContent: place }));
   li.append(open, line);
-  return li;
-}
-
-function row(e, whenText, details) {
-  const li = document.createElement("li"), when = document.createElement("time"), what = document.createElement("div");
-  const add = (box, tag, text) => { const n = document.createElement(tag); n.textContent = text; box.append(n); };
-  when.dateTime = at(e.start).toISOString();
-  whenText.forEach((t, i) => add(when, i ? "span" : "b", t));
-  const pair = pairOf(e), title = document.createElement("b");
-  if (pair.length === 2) pair.forEach((t, i) => {
-    const name = document.createElement("span");
-    name.className = "name";
-    name.append(logo(t), t);
-    title.append(...(i ? [" vs ", name] : [name]));
-  });
-  else title.textContent = e.title;
-  what.append(title);
-  details.forEach(t => add(what, "span", t));
-  const open = document.createElement("button"), arrow = document.createElement("template");
-  open.type = "button";
-  open.append(...title.childNodes);
-  open.onclick = () => openGame(e);
-  title.append(open);  // the button covers the whole row
-  arrow.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  li.append(when, what, arrow.content);
   return li;
 }
 
@@ -359,9 +325,11 @@ function showGames() {
   const left = chosen().filter(e => +at(e.start) + e.minutes * 6e4 > now);
   // Today in the visitor's time zone, plus anything still being played after midnight.
   const today = left.filter(e => at(e.start) <= now || at(e.start).toDateString() === now.toDateString());
-  const later = left.filter(e => !today.includes(e)), soon = everything ? later : later.slice(0, 4);
+  const later = left.filter(e => !today.includes(e));
+  const list = today.length ? later : later.slice(1);  // the countdown already shows the first one
+  const soon = everything ? list : list.slice(0, 4);
   // Redraw only when something changed, so nobody loses their place on the page.
-  const view = JSON.stringify([now.toDateString(), today, soon]);
+  const view = JSON.stringify([now.toDateString(), today, later[0], soon]);
   if (view === shown) return;
   shown = view;
 
@@ -378,13 +346,11 @@ function showGames() {
     $("when").textContent = opener ? `Opening night: ${wait.toLowerCase()}` : wait;
     $("now").replaceChildren(tile(later[0], `${dateOf(later[0])}, ${clock(later[0])}`));
   }
-  $("all").hidden = everything || later.length <= 4;
+  $("all").hidden = everything || list.length <= 4;
 
   $("next").hidden = !soon.length;
   $("zone").textContent = "Times shown for " + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ");
-  $("games").replaceChildren(...soon.map(e => row(e,
-    [dateOf(e), clock(e)],
-    [e.tv, e.place])));
+  $("games").replaceChildren(...soon.map(e => tile(e, `${dateOf(e)}, ${clock(e)}`, e.place)));
 }
 setInterval(showGames, 60000);
 document.addEventListener("visibilitychange", () => document.hidden || showGames());
@@ -406,62 +372,8 @@ function openGame(e) {
     ? "https://www.reddit.com/r/Unrivaled/search/?q=" + encodeURIComponent('flair:"Game Thread" ' + pair.map(t => `title:"${t}"`).join(" ")) + "&restrict_sr=1&sort=new"
     : $("reddit").href;
   $("info").href = e.link;
-  $("sent").textContent = "";
-  $("send").disabled = true;
   $("card").showModal();
   $("card").scrollTop = 0;
-  // Draw the picture now, so the share menu can open the moment it's tapped.
-  picture(e).then(file => {
-    if ($("info").href !== new URL(e.link).href) return;  // another game was opened meanwhile
-    $("send").disabled = false;
-    $("send").onclick = () => {
-      if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      $("sent").textContent = "Saved to downloads";
-    };
-  });
-}
-
-// A picture of one game, drawn on the visitor's device.
-async function picture(e) {
-  const c = document.createElement("canvas"), g = c.getContext("2d"), d = at(e.start);
-  c.width = 1080; c.height = 1350;
-  g.fillStyle = "#5a2bb8"; g.fillRect(0, 0, 1080, 1350);
-  g.textAlign = "center"; g.textBaseline = "middle";
-  const write = (text, y, size, weight = 400, color = "#fff") => {
-    g.fillStyle = color;
-    do g.font = `${weight} ${size--}px ${weight === 700 ? '"Barlow Condensed", ' : ""}Barlow, system-ui, sans-serif`; while (g.measureText(text).width > 940);
-    g.fillText(text, 540, y);
-  };
-  await Promise.all(['700 9px "Barlow Condensed"', "600 9px Barlow", "400 9px Barlow"].map(f => document.fonts.load(f))).catch(() => {});
-  const pair = pairOf(e), art = await Promise.all(pair.map(async t => { const i = logo(t); await i.decode(); return i; }));
-  if (pair.length === 2) {
-    [[0, 0, 610, 470, 0], [1, 610, 1080, 1080, 470]].forEach(([n, ...x]) => {
-      g.fillStyle = colors[pair[n]][0];
-      g.beginPath(); g.moveTo(x[0], 0); g.lineTo(x[1], 0); g.lineTo(x[2], 800); g.lineTo(x[3], 800); g.fill();
-    });
-    g.shadowColor = "#fff"; g.shadowBlur = 6;
-    g.drawImage(art[0], 70, 130, 400, 400); g.drawImage(art[1], 610, 130, 400, 400);
-    g.shadowBlur = 0;
-    pair.forEach((t, n) => {
-      let size = 115;
-      g.fillStyle = colors[t][1];
-      do g.font = `700 ${size--}px "Barlow Condensed", Barlow, sans-serif`; while (g.measureText(t).width > 400);
-      g.fillText(t, n ? 810 : 270, 655);
-    });
-  } else {
-    g.font = "250px system-ui, sans-serif"; g.fillText("🏀", 540, 330);
-    write(e.title.replace(/^\S+ /, ""), 640, 100, 700);
-  }
-  write(d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }), 890, 54, 600);
-  write(e.tbd ? "Time TBD" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), 985, 115, 700);
-  write(e.tv, 1085, 48, 600); write(e.place, 1155, 42, 400, "#e6dbff");
-  write("Unofficial fan calendar · profnappr.github.io/unrivaled-calendar", 1275, 32, 400, "#e6dbff");
-
-  const blob = await new Promise(done => c.toBlob(done, "image/png"));
-  return new File([blob], e.uid + ".png", { type: "image/png" });
 }
 $("close").onclick = () => $("card").close();
 // Tap outside the card to close it. (Must not return false: that would block the links inside.)

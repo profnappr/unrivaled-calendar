@@ -16,6 +16,7 @@ YEAR = "2027"
 HERE = Path(__file__).parent
 STATE, ICS = HERE / "events.json", HERE / "unrivaled-2027.ics"
 TEAM_DIR = HERE / "teams"
+PLAYERS_URL, PLAYERS = "https://www.unrivaled.basketball/players", HERE / "players.json"
 REMIND_DIR = HERE / "reminders"  # same calendars with a 30-minute alert, for Apple
 ET = ZoneInfo("America/New_York")
 ZONES = {"E": ET, "C": ZoneInfo("America/Chicago"), "M": ZoneInfo("America/Denver"),
@@ -127,6 +128,33 @@ def merge(old, page, today):
     return sorted(events, key=lambda e: (e["start"], e["uid"])), problems
 
 
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; calendar-updater)"})
+    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+
+
+def update_players():
+    """Save {player: team}, "" for the player pool. False = page looked wrong, old list kept."""
+    try:
+        page = fetch(PLAYERS_URL)
+    except OSError as err:
+        print("Could not load the players page:", err)
+        return False
+    if f"{YEAR} Players" not in text_of(page):
+        return PLAYERS.exists()  # the site has moved on to another season
+    found = {}
+    for row in re.findall(r"<tr>(.*?)</tr>", page, re.S):
+        cell = re.match(rf"\|(.+?)\|({TEAMS}|Player Pool)\|", text_of(row))
+        if cell and "/player/" in row:
+            found[cell[1].replace("|", " ")] = "" if cell[2] == "Player Pool" else cell[2]
+    if len(found) < 40 or set(ICONS) - set(found.values()):
+        print(f"The players page looked wrong ({len(found)} players found); keeping the old list.")
+        return False
+    PLAYERS.write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(found)} players")
+    return True
+
+
 def esc(s):
     return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
@@ -194,8 +222,7 @@ def main():
     if len(sys.argv) > 1:
         page = Path(sys.argv[1]).read_text(encoding="utf-8")
     else:
-        req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (compatible; calendar-updater)"})
-        page = urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+        page = fetch(URL)
     old = json.loads(STATE.read_text()) if STATE.exists() else []
     now = datetime.now(timezone.utc)
     events, problems = merge(old, page, now.astimezone(ET).date().isoformat())
@@ -219,10 +246,12 @@ def main():
             text = ics(for_teams(events, teams), f"Unrivaled 2027: {names}", f"Every {names} game", remind)
             (folder / file).write_text(text, encoding="utf-8", newline="")
     print(f"{len(events)} events")
+    players_ok = update_players()
     if problems:
         print("Could not read these nights, kept old info:", ", ".join(problems))
         first = re.search(rf'<article id="night-{problems[0]}.*?</article>', page, re.S)
         print("The page shows:", text_of(first[0])[:800] if first else "nothing")
+    if problems or not players_ok:
         sys.exit(2)
 
 

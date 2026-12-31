@@ -33,6 +33,7 @@ legend{font-weight:650;padding:0;margin-bottom:.6rem}
 :focus-visible{outline:3px solid var(--main);outline-offset:3px}
 .quiet{color:var(--soft);font-size:.92rem}
 .quiet a,.quiet button{color:var(--main);font:inherit;background:none;border:0;padding:.35rem 0;text-decoration:underline;cursor:pointer}
+#share{margin-top:1.25rem}
 h2{font-size:1.15rem;margin:3rem 0 .25rem}
 ul{list-style:none;margin:.6rem 0 0;padding:0}
 li{display:grid;grid-template-columns:6.2rem 1fr;gap:1rem;padding:.85rem 0;border-top:1px solid var(--line)}
@@ -60,6 +61,8 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
   </div>
   <p class="quiet">Using something else? <button id="copy" type="button">Copy the calendar link</button> <span id="said" role="status"></span></p>
 
+  <button class="btn" id="share" type="button">Share with a friend <small id="shared" role="status"></small></button>
+
   <section id="next" hidden>
     <h2>Next up</h2>
     <p class="quiet" id="zone"></p>
@@ -84,7 +87,7 @@ function choose(t) {
   $("google").href = "https://calendar.google.com/calendar/r?cid=" + enc(webcal);
   $("outlook").href = outlook("outlook.live.com");
   $("work").href = outlook("outlook.office.com");
-  $("said").textContent = "";
+  $("said").textContent = $("shared").textContent = "";
   showGames();
 }
 
@@ -102,6 +105,13 @@ $(/iPhone|iPad|Macintosh/.test(ua) ? "apple" : /Windows/.test(ua) ? "outlook" : 
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(feed); $("said").textContent = "Copied."; }
   catch { prompt("Copy this link:", feed); }
+};
+
+$("share").onclick = async () => {
+  const title = team ? `${team} games on your calendar` : "Every Unrivaled game on your calendar";
+  if (navigator.share) return navigator.share({ title, url: location.href }).catch(() => {});
+  try { await navigator.clipboard.writeText(location.href); $("shared").textContent = "Link copied"; }
+  catch { prompt("Copy this link:", location.href); }
 };
 
 function showGames() {

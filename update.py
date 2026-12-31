@@ -10,6 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 URL = "https://www.unrivaled.basketball/schedule"
+WATCH = "https://www.hbomax.com/sports/unrivaled"
 YEAR = "2027"
 HERE = Path(__file__).parent
 STATE, ICS = HERE / "events.json", HERE / "unrivaled-2027.ics"
@@ -171,7 +172,8 @@ def ics(events, name="Unrivaled 2027", about="Every Unrivaled game"):
             day = datetime.strptime(e["day"], "%Y-%m-%d")
             when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
             ending = ""
-        note = "\n".join(filter(None, [e["tv"] and "📺 " + e["tv"], e["note"], "", e["link"],
+        note = "\n".join(filter(None, [e["tv"] and "📺 " + e["tv"], "▶️ Watch: " + WATCH, e["note"],
+                                       "ℹ️ Game info: " + e["link"],
                                        "Unofficial fan calendar." + ending]))
         lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@unrivaled-2027-calendar", f"DTSTAMP:{e['stamp']}",
                   *when, "URL:" + e["link"],

@@ -7,7 +7,7 @@ Usage: python update.py [saved_page.html]
 Past games are kept from events.json. Exit 1 = nothing changed because the page
 looked wrong. Exit 2 = updated, but some nights could not be read (old info kept).
 """
-import html, json, re, sys, urllib.parse, urllib.request
+import html, json, re, sys, urllib.request
 from itertools import combinations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -18,6 +18,8 @@ WATCH = "https://www.hbomax.com/sports/unrivaled"
 HERE = Path(__file__).parent
 STATE, ICS = HERE / "events.json", HERE / "unrivaled.ics"
 FIRST_ICS = HERE / "unrivaled-2027.ics"  # the original link: same content, kept for early subscribers
+# r/Unrivaled's posts tagged "Game Thread", newest first. Threads are only posted on game day.
+REDDIT = "https://www.reddit.com/r/Unrivaled/new/?f=flair_name%3A%22Game%20Thread%22"
 TEAM_DIR = HERE / "teams"
 PLAYERS_URL, PLAYERS = "https://www.unrivaled.basketball/players", HERE / "players.json"
 REMIND_DIR = HERE / "reminders"  # same calendars with a 30-minute alert, for Apple
@@ -30,7 +32,7 @@ ZONE = r"[ECMP][SD]?T|AK[SD]?T|HS?T|UTC|GMT"
 # The page shows the time in the visitor's own zone (guessed from their location),
 # then the arena's time only when that is different. The arena's time is the one to trust.
 TIP = re.compile(rf"(?<=\|)({TIME})\|(?:(?:{ZONE})\|)?(?:({TIME}) ([ECMP])[SD]?T\|)?")
-ICONS = {"Phantom": "👻", "Mist": "🌫️", "Vinyl": "💿", "Breeze": "🍃",
+ICONS = {"Phantom": "👻", "Mist": "🌫️", "Vinyl": "💿", "Breeze": "🌴",
          "Rose": "🌹", "Lunar Owls": "🦉", "Hive": "🐝", "Laces": "👟"}
 ROUNDS = {"2027-02-18": "Round 1", "2027-02-19": "Round 2 & Quarterfinals", "2027-02-20": "Semifinals & Final"}
 
@@ -40,14 +42,6 @@ def text_of(raw):
     raw = re.sub(r"<[^>]+>", "|", raw)
     raw = html.unescape(raw).replace("\xa0", " ").replace("\u202f", " ")
     return "|" + re.sub(r"[|\s]*\|[|\s]*", "|", raw).strip("| \n") + "|"
-
-
-def thread(a, b, day):
-    """Search for the game's r/Unrivaled thread, which is only posted on game day.
-    Titles look like: [Live Game Thread] Breeze vs. Laces | February 27, 2026 (8:45 PM ET)"""
-    when = datetime.strptime(day, "%Y-%m-%d")
-    words = f"Live Game Thread {a} {b} {when:%B} {when.day} {when.year}"
-    return "https://www.reddit.com/r/Unrivaled/search/?restrict_sr=1&q=" + urllib.parse.quote_plus(words)
 
 
 def networks(raw):
@@ -87,7 +81,7 @@ def parse_night(day, raw):
         left = re.search(rf"\|({TEAMS})\|$", text[:tip.start()])
         right = re.match(rf"({TEAMS})\|", text[tip.end():])
         base = {"day": day, "start": start.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-                "minutes": 60, "place": place, "note": label, "link": URL}
+                "minutes": 90, "place": place, "note": label, "link": URL}
         session = max([int(x) for x in re.findall(r"\|Session (\d)(?=\|)", text[:tip.start()])], default=0)
         base["tv"] = channels.get(session) or channels[0]
         if solo:
@@ -98,7 +92,6 @@ def parse_night(day, raw):
             a, b = left[1], right[1]
             uid = f"{a}-{b}-{day}".replace(" ", "").lower()
             out.append({**base, "uid": uid, "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]}",
-                        "reddit": thread(a, b, day),
                         "link": URL.replace("/schedule", pages[a, b]) if (a, b) in pages else URL})
         else:
             note = label
@@ -197,7 +190,7 @@ def for_teams(events, teams):
         out.append({**slots[0], "all_day": True, "uid": f"{a}-{b}-{day}".replace(" ", "").lower(),
                     "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]} (time TBD)", "tv": "Channel depends on the time",
                     "note": "Possible times: " + ", ".join(times) + " ET",
-                    "reddit": thread(a, b, day), "stamp": max(e["stamp"] for e in slots)})
+                    "stamp": max(e["stamp"] for e in slots)})
     return sorted(out, key=lambda e: e["start"])
 
 
@@ -217,7 +210,7 @@ def ics(events, name="Unrivaled", about="Every Unrivaled game", remind=False):
             when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
             ending = ""
         note = "\n".join(filter(None, [e["tv"] and "📺 " + e["tv"], "▶️ Watch: " + WATCH,
-                                       "reddit" in e and "💬 Reddit game thread: " + e["reddit"], e["note"],
+                                       "💬 Reddit game threads: " + REDDIT, e["note"],
                                        "ℹ️ Game info: " + e["link"],
                                        "Unofficial fan calendar." + ending]))
         lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@unrivaled-2027-calendar", f"DTSTAMP:{e['stamp']}",

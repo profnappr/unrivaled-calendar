@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unrivaled 2027 fan calendar</title>
-<meta name="description" content="Add every Unrivaled 2027 game to Apple, Google or Outlook. Unofficial fan calendar.">
+<title>Unrivaled fan calendar</title>
+<meta name="description" content="Add every Unrivaled game to Apple, Google or Outlook. Unofficial fan calendar.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://profnappr.github.io/unrivaled-calendar/">
-<meta property="og:title" content="Unrivaled 2027 fan calendar">
+<meta property="og:title" content="Unrivaled fan calendar">
 <meta property="og:description" content="Tip times in your time zone, and where to watch. Follow every team or just yours.">
 <meta property="og:image" content="https://profnappr.github.io/unrivaled-calendar/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Every Unrivaled game on your calendar. Unofficial 2027 fan calendar.">
+<meta property="og:image:alt" content="Every Unrivaled game on your calendar. Unofficial fan calendar.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -81,7 +81,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
 <body>
 <main>
   <h1>Every Unrivaled game on your calendar</h1>
-  <p class="lead">2027 tip times in your time zone, with where to watch. Changes show up on their own.</p>
+  <p class="lead">Tip times in your time zone, with where to watch. Changes show up on their own.</p>
 
   <section id="tonight" hidden>
     <h2 id="when"></h2>
@@ -146,8 +146,8 @@ function choose(list) {
   if (picks.length === names.length) picks = [];
   for (const box of $("teams").querySelectorAll("input")) box.checked = box.value ? picks.includes(box.value) : !picks.length;
   const file = picks.map(slug).join("_") + ".ics";
-  feed = base + (picks.length ? "teams/" + file : "unrivaled-2027.ics");
-  const webcal = feed.replace("https:", "webcal:"), name = "Unrivaled 2027" + (picks.length ? ": " + picks.join(" + ") : "");
+  feed = base + (picks.length ? "teams/" + file : "unrivaled.ics");
+  const webcal = feed.replace("https:", "webcal:"), name = "Unrivaled" + (picks.length ? ": " + picks.join(" + ") : "");
   const outlook = host => `https://${host}/calendar/0/addfromweb?url=${enc(feed)}&name=${enc(name)}`;
   $("apple").href = $("remind").checked ? base.replace("https:", "webcal:") + "reminders/" + (picks.length ? file : "all.ics") : webcal;
   $("google").href = "https://calendar.google.com/calendar/r?cid=" + enc(webcal);
@@ -260,7 +260,7 @@ function chosen() {
 
 function showGames() {
   const now = new Date();
-  const left = chosen().filter(e => +at(e.start) + e.minutes * 6e4 > now);
+  const left = chosen().filter(e => +at(e.start) + (e.minutes + 30) * 6e4 > now);
   // Today in the visitor's time zone, plus anything still being played after midnight.
   const today = left.filter(e => at(e.start) <= now || at(e.start).toDateString() === now.toDateString());
   const later = left.filter(e => !today.includes(e)), soon = everything ? later : later.slice(0, 4);
@@ -275,8 +275,10 @@ function showGames() {
     $("when").textContent = today.some(e => at(e.start).getHours() < 17) ? "Today" : "Tonight";
     $("now").replaceChildren(...today.map(e => row(e, [clock(e)], [e.tv])));
   } else if (later.length) {
+    // First game in months = opening night.
+    const first = at(later[0].start), opener = !games.some(e => at(e.start) < first && first - at(e.start) < 60 * 864e5);
     const n = days(now, at(later[0].start)), wait = n === 1 ? "Tomorrow" : `${n} days to go`;
-    $("when").textContent = later[0].uid === games[0].uid ? `Opening night: ${wait.toLowerCase()}` : wait;
+    $("when").textContent = opener ? `Opening night: ${wait.toLowerCase()}` : wait;
     $("now").replaceChildren(row(later[0], [clock(later[0])], [dateOf(later[0]), later[0].tv]));
   }
   $("all").hidden = everything || later.length <= 4;

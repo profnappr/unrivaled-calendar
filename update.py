@@ -1,4 +1,7 @@
-"""Rebuild unrivaled-2027.ics teams/*.ics and reminders/*.ics from the official Unrivaled schedule page.
+"""Rebuild unrivaled.ics, teams/*.ics and reminders/*.ics from the official Unrivaled schedule page.
+
+Works for any season: whatever nights the page lists are used, and last season is
+dropped once a new schedule is out.
 
 Usage: python update.py [saved_page.html]
 Past games are kept from events.json. Exit 1 = nothing changed because the page
@@ -12,9 +15,9 @@ from zoneinfo import ZoneInfo
 
 URL = "https://www.unrivaled.basketball/schedule"
 WATCH = "https://www.hbomax.com/sports/unrivaled"
-YEAR = "2027"
 HERE = Path(__file__).parent
-STATE, ICS = HERE / "events.json", HERE / "unrivaled-2027.ics"
+STATE, ICS = HERE / "events.json", HERE / "unrivaled.ics"
+FIRST_ICS = HERE / "unrivaled-2027.ics"  # the original link: same content, kept for early subscribers
 TEAM_DIR = HERE / "teams"
 PLAYERS_URL, PLAYERS = "https://www.unrivaled.basketball/players", HERE / "players.json"
 REMIND_DIR = HERE / "reminders"  # same calendars with a 30-minute alert, for Apple
@@ -29,7 +32,7 @@ ZONE = r"[ECMP][SD]?T|AK[SD]?T|HS?T|UTC|GMT"
 TIP = re.compile(rf"(?<=\|)({TIME})\|(?:(?:{ZONE})\|)?(?:({TIME}) ([ECMP])[SD]?T\|)?")
 ICONS = {"Phantom": "👻", "Mist": "🌫️", "Vinyl": "💿", "Breeze": "🍃",
          "Rose": "🌹", "Lunar Owls": "🦉", "Hive": "🐝", "Laces": "👟"}
-ROUNDS = {"02-18": "Round 1", "02-19": "Round 2 & Quarterfinals", "02-20": "Semifinals & Final"}
+ROUNDS = {"2027-02-18": "Round 1", "2027-02-19": "Round 2 & Quarterfinals", "2027-02-20": "Semifinals & Final"}
 
 
 def text_of(raw):
@@ -76,11 +79,11 @@ def parse_night(day, raw):
         left = re.search(rf"\|({TEAMS})\|$", text[:tip.start()])
         right = re.match(rf"({TEAMS})\|", text[tip.end():])
         base = {"day": day, "start": start.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-                "minutes": 90, "place": place, "note": label, "link": URL}
+                "minutes": 60, "place": place, "note": label, "link": URL}
         session = max([int(x) for x in re.findall(r"\|Session (\d)(?=\|)", text[:tip.start()])], default=0)
         base["tv"] = channels.get(session) or channels[0]
         if solo:
-            name = ROUNDS.get(day[5:], "")
+            name = ROUNDS.get(day, "")
             out.append({**base, "uid": f"1v1-{day}", "minutes": 180,
                         "title": "🏆 1-on-1 Tournament" + (f": {name}" if name else "")})
         elif left and right:
@@ -100,7 +103,7 @@ def parse_night(day, raw):
 
 def merge(old, page, today):
     nights = {}
-    for day, raw in re.findall(rf'<article id="night-({YEAR}-\d\d-\d\d)(?:-\d+)?"(.*?)</article>', page, re.S):
+    for day, raw in re.findall(r'<article id="night-(20\d\d-\d\d-\d\d)(?:-\d+)?"(.*?)</article>', page, re.S):
         nights.setdefault(day, []).append(parse_night(day, "<x" + raw))
     events, problems = [], []
     for day, parts in nights.items():
@@ -122,6 +125,10 @@ def merge(old, page, today):
             e[key] = e.get(key) or known.get(e["uid"], {}).get(key, "")
     # Nights no longer on the page: keep past ones, drop future ones (moved/cancelled).
     events += [e for e in old if e["day"] not in nights and e["day"] <= today]
+    # Once a new season is up, drop the one from the winter before.
+    if any(e["day"] > today for e in events):
+        cutoff = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=180)).strftime("%Y-%m-%d")
+        events = [e for e in events if e["day"] >= cutoff]
     ahead = lambda evs: sum(e["day"] > today for e in evs)
     if ahead(old) > 4 and ahead(events) < ahead(old) / 2:
         sys.exit("Most upcoming games vanished from the page; leaving the calendar alone.")
@@ -140,8 +147,6 @@ def update_players():
     except OSError as err:
         print("Could not load the players page:", err)
         return False
-    if f"{YEAR} Players" not in text_of(page):
-        return PLAYERS.exists()  # the site has moved on to another season
     found = {}
     for row in re.findall(r"<tr>(.*?)</tr>", page, re.S):
         cell = re.match(rf"\|(.+?)\|({TEAMS}|Player Pool)\|", text_of(row))
@@ -187,8 +192,8 @@ def for_teams(events, teams):
     return sorted(out, key=lambda e: e["start"])
 
 
-def ics(events, name="Unrivaled 2027", about="Every Unrivaled game", remind=False):
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Unrivaled 2027//EN", "CALSCALE:GREGORIAN",
+def ics(events, name="Unrivaled", about="Every Unrivaled game", remind=False):
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Unrivaled fan calendar//EN", "CALSCALE:GREGORIAN",
              "METHOD:PUBLISH", "X-WR-CALNAME:" + esc(name),
              f"X-WR-CALDESC:{about} in your own time zone. Unofficial fan calendar.",
              "COLOR:purple", "X-APPLE-CALENDAR-COLOR:#6D3BD1",
@@ -234,7 +239,8 @@ def main():
         same = {**was, "stamp": 0} == {**e, "stamp": 0}
         e["stamp"] = was["stamp"] if same else now.strftime("%Y%m%dT%H%M%SZ")
     STATE.write_text(json.dumps(events, indent=1) + "\n")
-    ICS.write_text(ics(events), encoding="utf-8", newline="")
+    for path in (ICS, FIRST_ICS):
+        path.write_text(ics(events), encoding="utf-8", newline="")
     TEAM_DIR.mkdir(exist_ok=True)
     REMIND_DIR.mkdir(exist_ok=True)
     (REMIND_DIR / "all.ics").write_text(ics(events, remind=True), encoding="utf-8", newline="")
@@ -243,15 +249,18 @@ def main():
         file = "_".join(teams).lower().replace(" ", "-") + ".ics"
         names = " + ".join(teams)
         for folder, remind in ((TEAM_DIR, False), (REMIND_DIR, True)):
-            text = ics(for_teams(events, teams), f"Unrivaled 2027: {names}", f"Every {names} game", remind)
+            text = ics(for_teams(events, teams), f"Unrivaled: {names}", f"Every {names} game", remind)
             (folder / file).write_text(text, encoding="utf-8", newline="")
     print(f"{len(events)} events")
     players_ok = update_players()
+    strangers = set(re.findall(r'teamName">([^<]+)<', page)) - set(ICONS) - {"TBD", "TBA"}
+    if strangers:  # e.g. a new club: add it to TEAMS and ICONS here, and to index.html
+        print("Teams this script does not know:", ", ".join(sorted(strangers)))
     if problems:
         print("Could not read these nights, kept old info:", ", ".join(problems))
         first = re.search(rf'<article id="night-{problems[0]}.*?</article>', page, re.S)
         print("The page shows:", text_of(first[0])[:800] if first else "nothing")
-    if problems or not players_ok:
+    if problems or strangers or not players_ok:
         sys.exit(2)
 
 

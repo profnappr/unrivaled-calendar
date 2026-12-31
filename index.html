@@ -61,10 +61,22 @@ li .logo{width:1.35em;height:1.35em;margin-right:.25em}
 :focus-visible{outline:3px solid var(--main);outline-offset:3px}
 .quiet{color:var(--soft);font-size:.92rem}
 .quiet a,.quiet button{color:var(--main);font:inherit;background:none;border:0;padding:.35rem 0;text-decoration:underline;cursor:pointer}
-#tonight{margin-top:1.75rem;padding:1.1rem 1.15rem;border-radius:.8rem;background:var(--main);color:var(--on)}
-#tonight h2{margin:0}
-#tonight li{grid-template-columns:4.8rem 1fr auto;gap:.5rem;border:0;padding:.35rem 0}
-#tonight li span{color:inherit}
+#tonight{margin-top:1.75rem}
+#tonight h2{margin:0 0 .6rem}
+#now{display:grid;gap:.65rem}
+#now li{display:block;padding:0;border-radius:.8rem;overflow:hidden;background:#5a2bb8;color:#fff}
+#now li button{display:block;width:100%}
+#now li button::after{inset:0}
+/* Each matchup is split into its two teams' colors. */
+.split{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(100deg,var(--a) 50%,var(--b) calc(50% + 1px))}
+.split>span{display:flex;align-items:center;gap:.55rem;padding:.7rem .9rem;color:var(--c);font:700 1.45rem/1.05 "Barlow Condensed",Barlow,sans-serif}
+.split>span:last-child{flex-direction:row-reverse;text-align:right}
+.split .logo{margin:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+#now .split .logo{width:3.4rem;height:3.4rem;flex:none}
+@media(max-width:23rem){#now .split .logo{width:2.6rem;height:2.6rem}#now .split>span{padding-inline:.6rem;font-size:1.3rem}}
+#now .solo{display:block;padding:1.2rem .9rem;background:#3d1a85;color:#fff;font:700 1.45rem/1.1 "Barlow Condensed",Barlow,sans-serif}
+#now p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;padding:.55rem .9rem;font-weight:600}
+#now p span{color:#e6dbff;font-weight:400;font-size:.95rem}
 #tonight a{display:inline-block;color:inherit;font-weight:650;padding:.5rem 0 .1rem;margin-right:1.25rem}
 li{position:relative}
 li button{all:unset;cursor:pointer}
@@ -181,6 +193,9 @@ const memory = { get() { try { return localStorage.getItem("teams") || ""; } cat
                  set(v) { try { localStorage.setItem("teams", v); } catch {} } };
 // A link that names teams wins; otherwise use what this visitor picked last time.
 const names = Object.keys(teams), asked = (location.hash.slice(1) || memory.get()).split(",");
+// Team colors, each with the text color that reads best on it.
+const colors = { Phantom: ["#1b1b1b", "#fff"], Mist: ["#93cbe6", "#111"], Vinyl: ["#7c0b30", "#fff"], Breeze: ["#ad2f6c", "#fff"],
+  Rose: ["#0f5348", "#fff"], "Lunar Owls": ["#372c78", "#fff"], Hive: ["#f6c22d", "#111"], Laces: ["#7cc3b2", "#111"] };
 let picks = names.filter(t => asked.includes(slug(t))), feed, games = [];
 const $ = id => document.getElementById(id), enc = encodeURIComponent;
 
@@ -270,6 +285,34 @@ const at = s => new Date(s.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, "$
 const dateOf = e => at(e.start).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 const clock = e => e.tbd ? "Time TBD" : at(e.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
+function split(box, pair) {
+  box.className = "split";
+  box.style.setProperty("--a", colors[pair[0]][0]);
+  box.style.setProperty("--b", colors[pair[1]][0]);
+  box.replaceChildren(...pair.map(t => {
+    const side = document.createElement("span");
+    side.style.setProperty("--c", colors[t][1]);
+    side.append(logo(t), t);
+    return side;
+  }));
+  box.setAttribute("aria-label", pair.join(" vs "));
+}
+
+// A big game tile for the top of the page.
+function tile(e, whenText) {
+  const li = document.createElement("li"), open = document.createElement("button"), top = document.createElement("span");
+  const line = document.createElement("p"), tv = document.createElement("span"), pair = pairOf(e);
+  if (pair.length === 2) split(top, pair);
+  else { top.className = "solo"; top.textContent = e.title; }
+  open.type = "button";
+  open.onclick = () => openGame(e);
+  open.append(top);
+  tv.textContent = e.tv;
+  line.append(whenText, tv);
+  li.append(open, line);
+  return li;
+}
+
 function row(e, whenText, details) {
   const li = document.createElement("li"), when = document.createElement("time"), what = document.createElement("div");
   const add = (box, tag, text) => { const n = document.createElement(tag); n.textContent = text; box.append(n); };
@@ -328,13 +371,13 @@ function showGames() {
   if (today.length) {
     $("watch").href = today[0].watch || WATCH;  // the game that is on, or the next one
     $("when").textContent = today.some(e => at(e.start).getHours() < 17) ? "Today" : "Tonight";
-    $("now").replaceChildren(...today.map(e => row(e, [clock(e)], [e.tv])));
+    $("now").replaceChildren(...today.map(e => tile(e, clock(e))));
   } else if (later.length) {
     // First game in months = opening night.
     const first = at(later[0].start), opener = !games.some(e => at(e.start) < first && first - at(e.start) < 60 * 864e5);
     const n = days(now, at(later[0].start)), wait = n === 1 ? "Tomorrow" : `${n} days to go`;
     $("when").textContent = opener ? `Opening night: ${wait.toLowerCase()}` : wait;
-    $("now").replaceChildren(row(later[0], [clock(later[0])], [dateOf(later[0]), later[0].tv]));
+    $("now").replaceChildren(tile(later[0], `${dateOf(later[0])}, ${clock(later[0])}`));
   }
   $("all").hidden = everything || later.length <= 4;
 

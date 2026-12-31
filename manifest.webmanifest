@@ -3,14 +3,27 @@
   "short_name": "Unrivaled fan",
   "description": "Unofficial fan calendar: tip times in your time zone, and where to watch.",
   "id": "/unrivaled-calendar/",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/unrivaled-calendar/",
+  "scope": "/unrivaled-calendar/",
   "display": "standalone",
   "background_color": "#5a2bb8",
   "theme_color": "#5a2bb8",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png?2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png?2",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png?2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

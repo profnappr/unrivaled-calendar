@@ -10,16 +10,20 @@
 <meta property="og:url" content="https://profnappr.github.io/unrivaled-calendar/">
 <meta property="og:title" content="Unrivaled fan calendar">
 <meta property="og:description" content="Tip times in your time zone, and where to watch. Follow every team or just yours.">
-<meta property="og:image" content="https://profnappr.github.io/unrivaled-calendar/preview.png">
+<meta property="og:image" content="https://profnappr.github.io/unrivaled-calendar/preview.png?3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Every Unrivaled game on your calendar. Unofficial fan calendar.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="manifest.webmanifest?2">
 <link rel="apple-touch-icon" sizes="180x180" href="https://profnappr.github.io/unrivaled-calendar/icon-180.png?2">
 <meta name="apple-mobile-web-app-title" content="Unrivaled fan">
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png?2">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?2">
+<script>
+// Android gets an installable app. iPhone does not: there the app opened to a blank page, so its icon opens Safari instead.
+if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
+  document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: "manifest.webmanifest?2" }));
+</script>
 <style>
 :root{--bg:#f6f4fa;--card:#fff;--ink:#1c1230;--soft:#625a73;--line:#ded8e9;--main:#5a2bb8;--on:#fff;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#130d20;--card:#1f1733;--ink:#f5f1ff;--soft:#b3a9c9;--line:#382c55;--main:#b99bff;--on:#180d30}}
@@ -152,7 +156,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
     <p class="quiet"><button id="all" type="button">Show every game</button></p>
   </section>
 
-  <p class="quiet" id="install" hidden>Keep it on your phone: <span id="how">tap your browser's Share button, then <b>Add to Home Screen</b>.</span><button id="add-app" type="button" hidden>Add to Home Screen</button></p>
+  <p class="quiet" id="install" hidden>Keep it on your phone: <span id="how">tap your browser's Share button, then <b>Add to Home Screen</b>. If you see <b>Open as Web App</b>, turn it off.</span><button id="add-app" type="button" hidden>Add to Home Screen</button></p>
 
   <footer class="quiet">Unofficial fan calendar, not affiliated with Unrivaled. Team names and logos belong to Unrivaled. Dates come from the <a href="https://www.unrivaled.basketball/schedule">official schedule</a>.</footer>
 </main>

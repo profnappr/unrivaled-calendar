@@ -22,7 +22,7 @@ jobs:
           date -u +%G-week-%V > last-checked.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add unrivaled-2027.ics teams events.json last-checked.txt
+          git add unrivaled-2027.ics teams reminders events.json last-checked.txt
           git diff --cached --quiet || (git commit -m "Update calendar" && git pull --rebase && git push)
       - name: Report problems
         if: steps.run.outcome == 'failure'

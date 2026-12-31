@@ -1,4 +1,4 @@
-"""Rebuild unrivaled-2027.ics and teams/*.ics from the official Unrivaled schedule page.
+"""Rebuild unrivaled-2027.ics teams/*.ics and reminders/*.ics from the official Unrivaled schedule page.
 
 Usage: python update.py [saved_page.html]
 Past games are kept from events.json. Exit 1 = nothing changed because the page
@@ -15,6 +15,7 @@ YEAR = "2027"
 HERE = Path(__file__).parent
 STATE, ICS = HERE / "events.json", HERE / "unrivaled-2027.ics"
 TEAM_DIR = HERE / "teams"
+REMIND_DIR = HERE / "reminders"  # same calendars with a 30-minute alert, for Apple
 ET = ZoneInfo("America/New_York")
 ZONES = {"E": ET, "C": ZoneInfo("America/Chicago"), "M": ZoneInfo("America/Denver"),
          "P": ZoneInfo("America/Los_Angeles")}
@@ -157,7 +158,7 @@ def for_team(events, team):
     return sorted(out, key=lambda e: e["start"])
 
 
-def ics(events, name="Unrivaled 2027", about="Every Unrivaled game"):
+def ics(events, name="Unrivaled 2027", about="Every Unrivaled game", remind=False):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Unrivaled 2027//EN", "CALSCALE:GREGORIAN",
              "METHOD:PUBLISH", "X-WR-CALNAME:" + esc(name),
              f"X-WR-CALDESC:{about} in your own time zone. Unofficial fan calendar.",
@@ -179,7 +180,11 @@ def ics(events, name="Unrivaled 2027", about="Every Unrivaled game"):
                   *when, "URL:" + e["link"],
                   "SUMMARY:" + esc(e["title"]),
                   "LOCATION:" + esc(e["place"]), "DESCRIPTION:" + esc(note),
-                  "TRANSP:TRANSPARENT", "END:VEVENT"]
+                  "TRANSP:TRANSPARENT"]
+        if remind and not e.get("all_day"):
+            lines += ["BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT30M",
+                      "DESCRIPTION:" + esc(e["title"]), "END:VALARM"]
+        lines.append("END:VEVENT")
     lines.append("END:VCALENDAR")
     return "".join(f + "\r\n" for line in lines for f in fold(line))
 
@@ -203,10 +208,13 @@ def main():
     STATE.write_text(json.dumps(events, indent=1) + "\n")
     ICS.write_text(ics(events), encoding="utf-8", newline="")
     TEAM_DIR.mkdir(exist_ok=True)
+    REMIND_DIR.mkdir(exist_ok=True)
+    (REMIND_DIR / "all.ics").write_text(ics(events, remind=True), encoding="utf-8", newline="")
     for team in ICONS:
-        path = TEAM_DIR / (team.lower().replace(" ", "-") + ".ics")
-        path.write_text(ics(for_team(events, team), f"Unrivaled 2027: {team}", f"Every {team} game"),
-                        encoding="utf-8", newline="")
+        file = team.lower().replace(" ", "-") + ".ics"
+        for folder, remind in ((TEAM_DIR, False), (REMIND_DIR, True)):
+            text = ics(for_team(events, team), f"Unrivaled 2027: {team}", f"Every {team} game", remind)
+            (folder / file).write_text(text, encoding="utf-8", newline="")
     print(f"{len(events)} events")
     if problems:
         print("Could not read these nights, kept old info:", ", ".join(problems))

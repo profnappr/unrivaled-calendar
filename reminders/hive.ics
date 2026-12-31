@@ -1,0 +1,271 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Unrivaled 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Unrivaled 2027: Hive
+X-WR-CALDESC:Every Hive game in your own time zone. Unofficial fan calenda
+ r.
+COLOR:purple
+X-APPLE-CALENDAR-COLOR:#6D3BD1
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:hive-laces-2027-01-08@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270109T043000Z
+DTEND:20270109T060000Z
+URL:https://www.unrivaled.basketball/game/adp89x8e4pe4
+SUMMARY:🐝 Hive vs Laces 👟
+LOCATION:Intuit Dome\, Inglewood\, CA
+DESCRIPTION:📺 TNT · truTV · HBO Max\n▶️ Watch: https://www.hbomax
+ .com/sports/unrivaled\nLos Angeles is Unrivaled\nℹ️ Game info: https:
+ //www.unrivaled.basketball/game/adp89x8e4pe4\nUnofficial fan calendar. En
+ d time is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🐝 Hive vs Laces 👟
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hive-rose-2027-01-11@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270112T030000Z
+DTEND:20270112T043000Z
+URL:https://www.unrivaled.basketball/game/ae6twek402b8
+SUMMARY:🐝 Hive vs Rose 🌹
+LOCATION:Chase Center\, San Francisco\, CA
+DESCRIPTION:📺 TNT · truTV · HBO Max\n▶️ Watch: https://www.hbomax
+ .com/sports/unrivaled\nSan Francisco is Unrivaled\nℹ️ Game info: http
+ s://www.unrivaled.basketball/game/ae6twek402b8\nUnofficial fan calendar. 
+ End time is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🐝 Hive vs Rose 🌹
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lunarowls-hive-2027-01-19@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270120T020000Z
+DTEND:20270120T033000Z
+URL:https://www.unrivaled.basketball/game/zb1ch6ipyq17
+SUMMARY:🦉 Lunar Owls vs Hive 🐝
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 TNT · truTV · HBO Max\n▶️ Watch: https://www.hbomax
+ .com/sports/unrivaled\nMist Banner Presentation\nℹ️ Game info: https:
+ //www.unrivaled.basketball/game/zb1ch6ipyq17\nUnofficial fan calendar. En
+ d time is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🦉 Lunar Owls vs Hive 🐝
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hive-mist-2027-01-22@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270123T020000Z
+DTEND:20270123T033000Z
+URL:https://www.unrivaled.basketball/game/alfamc31fdo5
+SUMMARY:🐝 Hive vs Mist 🌫️
+LOCATION:Barclays Center\, Brooklyn\, NY
+DESCRIPTION:📺 TNT · truTV · HBO Max\n▶️ Watch: https://www.hbomax
+ .com/sports/unrivaled\nNew York is Unrivaled\nℹ️ Game info: https://w
+ ww.unrivaled.basketball/game/alfamc31fdo5\nUnofficial fan calendar. End t
+ ime is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🐝 Hive vs Mist 🌫️
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:breeze-hive-2027-01-24@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270124T203000Z
+DTEND:20270124T220000Z
+URL:https://www.unrivaled.basketball/game/v10cga51biz0
+SUMMARY:🍃 Breeze vs Hive 🐝
+LOCATION:Target Center\, Minneapolis\, MN
+DESCRIPTION:📺 truTV · HBO Max\n▶️ Watch: https://www.hbomax.com/sp
+ orts/unrivaled\nMinny is Unrivaled\nℹ️ Game info: https://www.unrival
+ ed.basketball/game/v10cga51biz0\nUnofficial fan calendar. End time is est
+ imated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🍃 Breeze vs Hive 🐝
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hive-vinyl-2027-01-29@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270130T003000Z
+DTEND:20270130T020000Z
+URL:https://www.unrivaled.basketball/game/tt4774rzk5ic
+SUMMARY:🐝 Hive vs Vinyl 💿
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 TNT · truTV · HBO Max\n▶️ Watch: https://www.hbomax
+ .com/sports/unrivaled\nℹ️ Game info: https://www.unrivaled.basketball
+ /game/tt4774rzk5ic\nUnofficial fan calendar. End time is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🐝 Hive vs Vinyl 💿
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:phantom-hive-2027-01-31@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270201T010000Z
+DTEND:20270201T023000Z
+URL:https://www.unrivaled.basketball/game/4eg64yb1j3dh
+SUMMARY:👻 Phantom vs Hive 🐝
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 truTV · HBO Max\n▶️ Watch: https://www.hbomax.com/sp
+ orts/unrivaled\nRose Club Night\nℹ️ Game info: https://www.unrivaled.
+ basketball/game/4eg64yb1j3dh\nUnofficial fan calendar. End time is estima
+ ted.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:👻 Phantom vs Hive 🐝
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:laces-hive-2027-02-05@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270206T003000Z
+DTEND:20270206T020000Z
+URL:https://www.unrivaled.basketball/game/613nodoa9d3j
+SUMMARY:👟 Laces vs Hive 🐝
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 TNT · truTV · HBO Max\n▶️ Watch: https://www.hbomax
+ .com/sports/unrivaled\nℹ️ Game info: https://www.unrivaled.basketball
+ /game/613nodoa9d3j\nUnofficial fan calendar. End time is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:👟 Laces vs Hive 🐝
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hive-breeze-2027-02-07@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270208T010000Z
+DTEND:20270208T023000Z
+URL:https://www.unrivaled.basketball/game/sbuqumm675kj
+SUMMARY:🐝 Hive vs Breeze 🍃
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 truTV · HBO Max\n▶️ Watch: https://www.hbomax.com/sp
+ orts/unrivaled\nVinyl Club Night\nℹ️ Game info: https://www.unrivaled
+ .basketball/game/sbuqumm675kj\nUnofficial fan calendar. End time is estim
+ ated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🐝 Hive vs Breeze 🍃
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:rose-hive-2027-02-13@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270214T010000Z
+DTEND:20270214T023000Z
+URL:https://www.unrivaled.basketball/game/5ov39oenvljh
+SUMMARY:🌹 Rose vs Hive 🐝
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 truTV · HBO Max\n▶️ Watch: https://www.hbomax.com/sp
+ orts/unrivaled\nℹ️ Game info: https://www.unrivaled.basketball/game/5
+ ov39oenvljh\nUnofficial fan calendar. End time is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🌹 Rose vs Hive 🐝
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mist-hive-2027-02-23@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270224T023000Z
+DTEND:20270224T040000Z
+URL:https://www.unrivaled.basketball/game/q2o2tew3dcj0
+SUMMARY:🌫️ Mist vs Hive 🐝
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 truTV · HBO Max\n▶️ Watch: https://www.hbomax.com/sp
+ orts/unrivaled\nAlly Fan Appreciation Night\nℹ️ Game info: https://ww
+ w.unrivaled.basketball/game/q2o2tew3dcj0\nUnofficial fan calendar. End ti
+ me is estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🌫️ Mist vs Hive 🐝
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vinyl-hive-2027-02-26@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270227T020000Z
+DTEND:20270227T033000Z
+URL:https://www.unrivaled.basketball/game/p8ydc4vbup2h
+SUMMARY:💿 Vinyl vs Hive 🐝
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 TNT · truTV · HBO Max\n▶️ Watch: https://www.hbomax
+ .com/sports/unrivaled\nAllyship Weekend\nℹ️ Game info: https://www.un
+ rivaled.basketball/game/p8ydc4vbup2h\nUnofficial fan calendar. End time i
+ s estimated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:💿 Vinyl vs Hive 🐝
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hive-phantom-2027-02-28@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART:20270301T023000Z
+DTEND:20270301T040000Z
+URL:https://www.unrivaled.basketball/game/s4ptl6iby881
+SUMMARY:🐝 Hive vs Phantom 👻
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 truTV · HBO Max\n▶️ Watch: https://www.hbomax.com/sp
+ orts/unrivaled\nLaces Club Night\nℹ️ Game info: https://www.unrivaled
+ .basketball/game/s4ptl6iby881\nUnofficial fan calendar. End time is estim
+ ated.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🐝 Hive vs Phantom 👻
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hive-lunarowls-2027-03-05@unrivaled-2027-calendar
+DTSTAMP:20261231T000403Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+URL:https://www.unrivaled.basketball/schedule
+SUMMARY:🐝 Hive vs Lunar Owls 🦉 (time TBD)
+LOCATION:Sephora Arena\, Miami\, FL
+DESCRIPTION:📺 Channel depends on the time\n▶️ Watch: https://www.hb
+ omax.com/sports/unrivaled\nPossible times: 1:00 PM\, 2:30 PM\, 7:30 PM\, 
+ 9:00 PM ET\nℹ️ Game info: https://www.unrivaled.basketball/schedule\n
+ Unofficial fan calendar.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

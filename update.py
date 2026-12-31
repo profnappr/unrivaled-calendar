@@ -7,7 +7,7 @@ Usage: python update.py [saved_page.html]
 Past games are kept from events.json. Exit 1 = nothing changed because the page
 looked wrong. Exit 2 = updated, but some nights could not be read (old info kept).
 """
-import html, json, re, sys, urllib.request
+import html, json, re, sys, urllib.parse, urllib.request
 from itertools import combinations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -42,6 +42,16 @@ def text_of(raw):
     raw = re.sub(r"<[^>]+>", "|", raw)
     raw = html.unescape(raw).replace("\xa0", " ").replace("\u202f", " ")
     return "|" + re.sub(r"[|\s]*\|[|\s]*", "|", raw).strip("| \n") + "|"
+
+
+def threads(title):
+    """Reddit link for a game: threads naming both teams, newest first (index.html builds the same link).
+    No date in the search, so before game day it still finds the teams' earlier meetings."""
+    teams = re.findall(TEAMS, title)
+    if len(teams) != 2:
+        return REDDIT
+    words = 'flair:"Game Thread" ' + " ".join(f'title:"{t}"' for t in teams)
+    return "https://www.reddit.com/r/Unrivaled/search/?q=" + urllib.parse.quote(words, safe="") + "&restrict_sr=1&sort=new"
 
 
 def networks(raw):
@@ -238,7 +248,7 @@ def ics(events, name="Unrivaled", about="Every Unrivaled game", remind=False):
             ending = ""
         note = "\n".join(filter(None, [
             e["tv"] and "📺 " + e["tv"], e["note"], "▶️ Watch: " + e.get("watch", WATCH), "ℹ️ Game info: " + e["link"],
-            "💬 Reddit game threads: " + REDDIT, "Unofficial fan calendar." + ending]))
+            "💬 Reddit game threads: " + threads(e["title"]), "Unofficial fan calendar." + ending]))
         lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@unrivaled-2027-calendar", f"DTSTAMP:{e['stamp']}",
                   *when, "URL:" + e["link"],
                   "SUMMARY:" + esc(e["title"]),

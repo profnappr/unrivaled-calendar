@@ -5,6 +5,7 @@ Past games are kept from events.json. Exit 1 = nothing changed because the page
 looked wrong. Exit 2 = updated, but some nights could not be read (old info kept).
 """
 import html, json, re, sys, urllib.request
+from itertools import combinations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -140,13 +141,13 @@ def fold(line):
     return out + [cur]
 
 
-def for_team(events, team):
-    """One team's games. A set matchup with no time yet becomes a single all-day event."""
-    out = [e for e in events if re.search(rf"\b{team}\b", e["title"])]
+def for_teams(events, teams):
+    """Games with any of these teams, each listed once. A set matchup with no time yet becomes a single all-day event."""
+    out = [e for e in events if any(t in e["title"] for t in teams)]
     open_slots = {}
     for e in events:
         for a, b in e.get("pairs", []):
-            if team in (a, b):
+            if a in teams or b in teams:
                 open_slots.setdefault((e["day"], a, b), []).append(e)
     for (day, a, b), slots in open_slots.items():
         times = [datetime.strptime(e["start"], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
@@ -210,10 +211,12 @@ def main():
     TEAM_DIR.mkdir(exist_ok=True)
     REMIND_DIR.mkdir(exist_ok=True)
     (REMIND_DIR / "all.ics").write_text(ics(events, remind=True), encoding="utf-8", newline="")
-    for team in ICONS:
-        file = team.lower().replace(" ", "-") + ".ics"
+    # One file per possible pick, e.g. teams/mist.ics or teams/mist_rose.ics. All 8 = the main file.
+    for teams in (c for n in range(1, len(ICONS)) for c in combinations(ICONS, n)):
+        file = "_".join(teams).lower().replace(" ", "-") + ".ics"
+        names = " + ".join(teams)
         for folder, remind in ((TEAM_DIR, False), (REMIND_DIR, True)):
-            text = ics(for_team(events, team), f"Unrivaled 2027: {team}", f"Every {team} game", remind)
+            text = ics(for_teams(events, teams), f"Unrivaled 2027: {names}", f"Every {names} game", remind)
             (folder / file).write_text(text, encoding="utf-8", newline="")
     print(f"{len(events)} events")
     if problems:

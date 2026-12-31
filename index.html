@@ -27,6 +27,7 @@ p{margin:0}
 #add{display:grid;gap:.65rem;margin:1.5rem 0 .9rem}
 fieldset{border:0;margin:2rem 0 0;padding:0;min-width:0}
 legend{font-weight:650;padding:0;margin-bottom:.6rem}
+legend small{font-weight:400;font-size:.92rem;color:var(--soft)}
 #teams{display:flex;flex-wrap:wrap;gap:.5rem}
 #teams label{position:relative}
 #teams input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -45,6 +46,11 @@ legend{font-weight:650;padding:0;margin-bottom:.6rem}
 :focus-visible{outline:3px solid var(--main);outline-offset:3px}
 .quiet{color:var(--soft);font-size:.92rem}
 .quiet a,.quiet button{color:var(--main);font:inherit;background:none;border:0;padding:.35rem 0;text-decoration:underline;cursor:pointer}
+#tonight{margin-top:1.75rem;padding:1.1rem 1.15rem;border-radius:.8rem;background:var(--main);color:var(--on)}
+#tonight h2{margin:0}
+#tonight li{grid-template-columns:5.2rem 1fr;border:0;padding:.35rem 0}
+#tonight li span{color:inherit}
+#tonight a{display:inline-block;color:inherit;font-weight:650;padding:.5rem 0 .1rem}
 #share{margin-top:1.25rem}
 h2{font-size:1.15rem;margin:3rem 0 .25rem}
 ul{list-style:none;margin:.6rem 0 0;padding:0}
@@ -60,8 +66,14 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
   <h1>Every Unrivaled game on your calendar</h1>
   <p class="lead">2027 tip times in your time zone, with where to watch. Changes show up on their own.</p>
 
+  <section id="tonight" hidden>
+    <h2 id="when"></h2>
+    <ul id="now"></ul>
+    <a href="https://www.hbomax.com/sports/unrivaled" target="_blank" rel="noopener">Watch on HBO Max</a>
+  </section>
+
   <fieldset>
-    <legend>Who do you want to follow?</legend>
+    <legend>Who do you want to follow? <small>Pick one or more.</small></legend>
     <div id="teams"></div>
   </fieldset>
 
@@ -90,15 +102,19 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
 const base = "https://raw.githubusercontent.com/profnappr/unrivaled-calendar/main/";
 const teams = { Phantom: "👻", Mist: "🌫️", Vinyl: "💿", Breeze: "🍃", Rose: "🌹", "Lunar Owls": "🦉", Hive: "🐝", Laces: "👟" };
 const slug = t => t.toLowerCase().replace(" ", "-");
-let team = Object.keys(teams).find(t => "#" + slug(t) === location.hash) || "", feed, games = [];
+const names = Object.keys(teams), asked = location.hash.slice(1).split(",");
+let picks = names.filter(t => asked.includes(slug(t))), feed, games = [];
 const $ = id => document.getElementById(id), enc = encodeURIComponent;
 
-function choose(t) {
-  team = t;
-  feed = base + (t ? `teams/${slug(t)}.ics` : "unrivaled-2027.ics");
-  const webcal = feed.replace("https:", "webcal:"), name = "Unrivaled 2027" + (t && ": " + t);
+function choose(list) {
+  picks = names.filter(t => list.includes(t));  // always in the same order, to match the file names
+  if (picks.length === names.length) picks = [];
+  for (const box of $("teams").querySelectorAll("input")) box.checked = box.value ? picks.includes(box.value) : !picks.length;
+  const file = picks.map(slug).join("_") + ".ics";
+  feed = base + (picks.length ? "teams/" + file : "unrivaled-2027.ics");
+  const webcal = feed.replace("https:", "webcal:"), name = "Unrivaled 2027" + (picks.length ? ": " + picks.join(" + ") : "");
   const outlook = host => `https://${host}/calendar/0/addfromweb?url=${enc(feed)}&name=${enc(name)}`;
-  $("apple").href = $("remind").checked ? base.replace("https:", "webcal:") + `reminders/${t ? slug(t) : "all"}.ics` : webcal;
+  $("apple").href = $("remind").checked ? base.replace("https:", "webcal:") + "reminders/" + (picks.length ? file : "all.ics") : webcal;
   $("google").href = "https://calendar.google.com/calendar/r?cid=" + enc(webcal);
   $("outlook").href = outlook("outlook.live.com");
   $("work").href = outlook("outlook.office.com");
@@ -106,10 +122,13 @@ function choose(t) {
   showGames();
 }
 
-for (const t of ["", ...Object.keys(teams)]) {
+for (const t of ["", ...names]) {
   const label = document.createElement("label"), input = document.createElement("input"), text = document.createElement("span");
-  Object.assign(input, { type: "radio", name: "team", checked: t === team });
-  input.onchange = () => { history.replaceState(null, "", t ? "#" + slug(t) : location.pathname); choose(t); };
+  Object.assign(input, { type: "checkbox", value: t });
+  input.onchange = () => {
+    choose(!t ? [] : input.checked ? [...picks, t] : picks.filter(p => p !== t));
+    history.replaceState(null, "", picks.length ? "#" + picks.map(slug).join(",") : location.pathname);
+  };
   text.textContent = t ? `${teams[t]} ${t}` : "🏀 All teams";
   label.append(input, text);
   $("teams").append(label);
@@ -123,37 +142,47 @@ $("copy").onclick = async () => {
 };
 
 $("share").onclick = async () => {
-  const title = team ? `${team} games on your calendar` : "Every Unrivaled game on your calendar";
+  const title = picks.length ? `${picks.join(" + ")} games on your calendar` : "Every Unrivaled game on your calendar";
   if (navigator.share) return navigator.share({ title, url: location.href }).catch(() => {});
   try { await navigator.clipboard.writeText(location.href); $("shared").textContent = "Link copied"; }
   catch { prompt("Copy this link:", location.href); }
 };
 
-function showGames() {
-  $("games").replaceChildren();
-  $("next").hidden = true;
-  const all = games.filter(e => e.title.includes(team));
-  const at = s => new Date(s.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, "$1-$2-$3T$4:$5:$6Z"));
-  const soon = all.filter(e => +at(e.start) + e.minutes * 6e4 > Date.now()).slice(0, 4);
-  if (!soon.length) return;
-  for (const e of soon) {
-    const d = at(e.start), li = document.createElement("li"), when = document.createElement("time"), what = document.createElement("div");
-    const add = (box, tag, text) => { const n = document.createElement(tag); n.textContent = text; box.append(n); };
-    when.dateTime = d.toISOString();
-    add(when, "b", d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }));
-    add(when, "span", d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-    add(what, "b", e.title);
-    add(what, "span", e.tv);
-    add(what, "span", e.place);
-    li.append(when, what);
-    $("games").append(li);
-  }
-  $("zone").textContent = "Times shown for " + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ");
-  $("next").hidden = false;
+const at = s => new Date(s.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, "$1-$2-$3T$4:$5:$6Z"));
+const clock = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+function row(e, whenText, details) {
+  const li = document.createElement("li"), when = document.createElement("time"), what = document.createElement("div");
+  const add = (box, tag, text) => { const n = document.createElement(tag); n.textContent = text; box.append(n); };
+  when.dateTime = at(e.start).toISOString();
+  whenText.forEach((t, i) => add(when, i ? "span" : "b", t));
+  add(what, "b", e.title);
+  details.forEach(t => add(what, "span", t));
+  li.append(when, what);
+  return li;
 }
 
-$("remind").onchange = () => choose(team);
-choose(team);
+function showGames() {
+  const now = new Date();
+  const left = games.filter(e => (!picks.length || picks.some(t => e.title.includes(t))) && +at(e.start) + e.minutes * 6e4 > now);
+  // Today in the visitor's time zone, plus anything still being played after midnight.
+  const today = left.filter(e => at(e.start) <= now || at(e.start).toDateString() === now.toDateString());
+  const soon = left.filter(e => !today.includes(e)).slice(0, 4);
+
+  $("tonight").hidden = !today.length;
+  $("when").textContent = today.some(e => at(e.start).getHours() < 17) ? "Today" : "Tonight";
+  $("now").replaceChildren(...today.map(e => row(e, [clock(at(e.start))], [e.tv])));
+
+  $("next").hidden = !soon.length;
+  $("zone").textContent = "Times shown for " + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ");
+  $("games").replaceChildren(...soon.map(e => row(e,
+    [at(e.start).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }), clock(at(e.start))],
+    [e.tv, e.place])));
+}
+setInterval(showGames, 60000);
+
+$("remind").onchange = () => choose(picks);
+choose(picks);
 fetch(base + "events.json").then(r => r.json()).then(all => { games = all; showGames(); }).catch(() => {});
 </script>
 </body>

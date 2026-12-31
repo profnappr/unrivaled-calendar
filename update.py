@@ -7,7 +7,7 @@ Usage: python update.py [saved_page.html]
 Past games are kept from events.json. Exit 1 = nothing changed because the page
 looked wrong. Exit 2 = updated, but some nights could not be read (old info kept).
 """
-import html, json, re, sys, urllib.request
+import html, json, re, sys, urllib.parse, urllib.request
 from itertools import combinations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -40,6 +40,14 @@ def text_of(raw):
     raw = re.sub(r"<[^>]+>", "|", raw)
     raw = html.unescape(raw).replace("\xa0", " ").replace("\u202f", " ")
     return "|" + re.sub(r"[|\s]*\|[|\s]*", "|", raw).strip("| \n") + "|"
+
+
+def thread(a, b, day):
+    """Search for the game's r/Unrivaled thread, which is only posted on game day.
+    Titles look like: [Live Game Thread] Breeze vs. Laces | February 27, 2026 (8:45 PM ET)"""
+    when = datetime.strptime(day, "%Y-%m-%d")
+    words = f"Live Game Thread {a} {b} {when:%B} {when.day} {when.year}"
+    return "https://www.reddit.com/r/Unrivaled/search/?restrict_sr=1&q=" + urllib.parse.quote_plus(words)
 
 
 def networks(raw):
@@ -90,6 +98,7 @@ def parse_night(day, raw):
             a, b = left[1], right[1]
             uid = f"{a}-{b}-{day}".replace(" ", "").lower()
             out.append({**base, "uid": uid, "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]}",
+                        "reddit": thread(a, b, day),
                         "link": URL.replace("/schedule", pages[a, b]) if (a, b) in pages else URL})
         else:
             note = label
@@ -188,7 +197,7 @@ def for_teams(events, teams):
         out.append({**slots[0], "all_day": True, "uid": f"{a}-{b}-{day}".replace(" ", "").lower(),
                     "title": f"{ICONS[a]} {a} vs {b} {ICONS[b]} (time TBD)", "tv": "Channel depends on the time",
                     "note": "Possible times: " + ", ".join(times) + " ET",
-                    "stamp": max(e["stamp"] for e in slots)})
+                    "reddit": thread(a, b, day), "stamp": max(e["stamp"] for e in slots)})
     return sorted(out, key=lambda e: e["start"])
 
 
@@ -207,7 +216,8 @@ def ics(events, name="Unrivaled", about="Every Unrivaled game", remind=False):
             day = datetime.strptime(e["day"], "%Y-%m-%d")
             when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
             ending = ""
-        note = "\n".join(filter(None, [e["tv"] and "📺 " + e["tv"], "▶️ Watch: " + WATCH, e["note"],
+        note = "\n".join(filter(None, [e["tv"] and "📺 " + e["tv"], "▶️ Watch: " + WATCH,
+                                       "reddit" in e and "💬 Reddit game thread: " + e["reddit"], e["note"],
                                        "ℹ️ Game info: " + e["link"],
                                        "Unofficial fan calendar." + ending]))
         lines += ["BEGIN:VEVENT", f"UID:{e['uid']}@unrivaled-2027-calendar", f"DTSTAMP:{e['stamp']}",

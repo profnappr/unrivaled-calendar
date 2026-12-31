@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unrivaled fan calendar</title>
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="description" content="Add every Unrivaled game to Apple, Google or Outlook. Unofficial fan calendar.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://profnappr.github.io/unrivaled-calendar/">
@@ -23,15 +24,20 @@
 @media(prefers-color-scheme:dark){:root{--bg:#130d20;--card:#1f1733;--ink:#f5f1ff;--soft:#b3a9c9;--line:#382c55;--main:#b99bff;--on:#180d30}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600 700;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,legend,#when,.btn,#find label,li b .name,#top .sides div,#top .big,#top .time{font-family:"Barlow Condensed",Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700}
+legend small,.btn small{font-family:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:34rem;margin:auto;padding:clamp(2rem,8vw,4.5rem) 1.25rem 2rem}
-h1{font-size:clamp(2.1rem,9vw,3rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;margin:0 0 .9rem;text-wrap:balance}
+h1{font-size:clamp(3rem,14.5vw,4.5rem);line-height:.93;text-transform:uppercase;margin:0 0 .9rem;text-wrap:balance}
 p{margin:0}
 .lead{color:var(--soft);font-size:1.1rem}
 #add{display:grid;gap:.65rem;margin:1.5rem 0 .9rem}
 fieldset{border:0;margin:2rem 0 0;padding:0;min-width:0}
-legend{font-weight:650;padding:0;margin-bottom:.6rem}
-legend small{font-weight:400;font-size:.92rem;color:var(--soft)}
+legend{font-size:1.4rem;padding:0;margin-bottom:.6rem}
+legend small{font-weight:400;font-size:1rem;color:var(--soft)}
 #teams{display:flex;flex-wrap:wrap;gap:.5rem}
 #teams label{position:relative}
 #teams input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -43,8 +49,8 @@ li .logo{width:1.35em;height:1.35em;margin-right:.25em}
 #teams label:hover span{border-color:var(--main)}
 #teams :checked+span{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);color:var(--main);font-weight:650}
 #teams :focus-visible+span{outline:3px solid var(--main);outline-offset:2px}
-.btn{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 1rem;min-height:3.75rem;padding:.6rem 1.15rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card);color:inherit;text-decoration:none;font:inherit;font-weight:650;font-size:1.08rem;text-align:left;width:100%;cursor:pointer}
-.btn small{font-weight:400;font-size:.88rem;color:var(--soft);text-align:right}
+.btn{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 1rem;min-height:3.75rem;padding:.6rem 1.15rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card);color:inherit;text-decoration:none;font-size:1.3rem;line-height:1.3;text-align:left;width:100%;cursor:pointer}
+.btn small{font-weight:400;font-size:.95rem;color:var(--soft);text-align:right}
 .btn:disabled{opacity:.6;cursor:default}
 .btn:hover{border-color:var(--main)}
 #add>.first,#add>:has(.first){order:-1}
@@ -70,10 +76,10 @@ dialog{border:0;padding:0;width:min(25rem,calc(100vw - 2rem));max-height:92dvh;b
 dialog::backdrop{background:#0d0719b3}
 #top{position:relative;padding:2.25rem 1.25rem 1.5rem;background:#5a2bb8;color:#fff;text-align:center}
 #top .sides{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
-#top .sides div{font-weight:750;font-size:1.3rem;letter-spacing:-.01em}
+#top .sides div{font-size:1.75rem;line-height:1.2}
 #top .logo{display:block;width:6.5rem;height:6.5rem;margin:0 auto .5rem}
-#top .big{font-size:1.5rem;font-weight:750;line-height:1.25;text-wrap:balance}
-#top .time{margin-top:1.1rem;font-size:1.3rem;font-weight:700}
+#top .big{font-size:2rem;line-height:1.1;padding:0 1.5rem;text-wrap:balance}
+#top .time{margin-top:1rem;font-size:1.8rem;line-height:1.3}
 #top p{line-height:1.45}
 #top .dim{color:#e6dbff}
 #close{position:absolute;top:.5rem;right:.5rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:none;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer}
@@ -84,17 +90,17 @@ dialog::backdrop{background:#0d0719b3}
 @media(max-width:32rem){dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:1.25rem 1.25rem 0 0}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(2.5rem);opacity:0}}}
 #find{margin-top:1.1rem}
-#find label{font-weight:650}
+#find label{font-size:1.4rem}
 #find input{display:block;width:100%;min-height:3rem;margin-top:.5rem;padding:.6rem 1rem;border:1px solid var(--line);border-radius:.8rem;background:var(--card);color:inherit;font:inherit}
 #find input::placeholder{color:var(--soft)}
-#matches .btn{min-height:3rem;margin-top:.4rem;font-size:1rem}
+#matches .btn{min-height:3rem;margin-top:.4rem;font-size:1.2rem}
 #found:not(:empty){margin-top:.6rem;color:var(--ink)}
 #share{margin-top:1.25rem}
-h2{font-size:1.15rem;margin:3rem 0 .25rem}
+h2{font-size:1.6rem;margin:3rem 0 .25rem}
 ul{list-style:none;margin:.6rem 0 0;padding:0}
 li{display:grid;grid-template-columns:6.2rem 1fr auto;gap:.75rem;padding:.85rem 0;border-top:1px solid var(--line)}
 li b{display:block;font-weight:650}
-li b .name{display:inline-block;color:inherit;font-size:1rem}
+li b .name{display:inline-block;color:inherit;font-size:1.25rem;line-height:1.35}
 li time{font-variant-numeric:tabular-nums;line-height:1.5}
 li span{color:var(--soft);font-size:.92rem;display:block}
 footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
@@ -388,19 +394,20 @@ async function picture(e) {
   g.textAlign = "center"; g.textBaseline = "middle";
   const write = (text, y, size, weight = 400, color = "#fff") => {
     g.fillStyle = color;
-    do g.font = `${weight} ${size--}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; while (g.measureText(text).width > 940);
+    do g.font = `${weight} ${size--}px ${weight === 700 ? '"Barlow Condensed", ' : ""}Barlow, system-ui, sans-serif`; while (g.measureText(text).width > 940);
     g.fillText(text, 540, y);
   };
+  await Promise.all(['700 9px "Barlow Condensed"', "600 9px Barlow", "400 9px Barlow"].map(f => document.fonts.load(f))).catch(() => {});
   const pair = pairOf(e), art = await Promise.all(pair.map(async t => { const i = logo(t); await i.decode(); return i; }));
   write(d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }), 130, 54, 600);
   if (pair.length === 2) {
     g.drawImage(art[0], 130, 230, 360, 360); g.drawImage(art[1], 590, 230, 360, 360);
-    write(pair[0], 695, 110, 800); write("vs", 785, 48, 400, "#e6dbff"); write(pair[1], 875, 110, 800);
+    write(pair[0], 695, 135, 700); write("vs", 788, 48, 400, "#e6dbff"); write(pair[1], 878, 135, 700);
   } else {
     g.font = "250px system-ui, sans-serif"; g.fillText("🏀", 540, 400);
-    write(e.title.replace(/^\S+ /, ""), 700, 84, 800);
+    write(e.title.replace(/^\S+ /, ""), 700, 100, 700);
   }
-  write(e.tbd ? "Time TBD" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), 1000, 84, 700);
+  write(e.tbd ? "Time TBD" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), 1003, 92, 700);
   write(e.tv, 1095, 48, 600); write(e.place, 1165, 42, 400, "#e6dbff");
   write("Unofficial fan calendar · profnappr.github.io/unrivaled-calendar", 1275, 32, 400, "#e6dbff");
 

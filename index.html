@@ -14,11 +14,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Every Unrivaled game on your calendar. Unofficial 2027 fan calendar.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Unrivaled fan">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
 <style>
 :root{--bg:#f6f4fa;--card:#fff;--ink:#1c1230;--soft:#625a73;--line:#ded8e9;--main:#5a2bb8;--on:#fff;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#130d20;--card:#1f1733;--ink:#f5f1ff;--soft:#b3a9c9;--line:#382c55;--main:#b99bff;--on:#180d30}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:34rem;margin:auto;padding:clamp(2rem,8vw,4.5rem) 1.25rem 2rem}
 h1{font-size:clamp(2.1rem,9vw,3rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;margin:0 0 .9rem;text-wrap:balance}
@@ -48,13 +52,20 @@ legend small{font-weight:400;font-size:.92rem;color:var(--soft)}
 .quiet a,.quiet button{color:var(--main);font:inherit;background:none;border:0;padding:.35rem 0;text-decoration:underline;cursor:pointer}
 #tonight{margin-top:1.75rem;padding:1.1rem 1.15rem;border-radius:.8rem;background:var(--main);color:var(--on)}
 #tonight h2{margin:0}
-#tonight li{grid-template-columns:5.2rem 1fr;border:0;padding:.35rem 0}
+#tonight .more{color:inherit}
+#tonight li{grid-template-columns:4.8rem 1fr auto;gap:.5rem;border:0;padding:.35rem 0}
 #tonight li span{color:inherit}
 #tonight a{display:inline-block;color:inherit;font-weight:650;padding:.5rem 0 .1rem}
+li .more{align-self:start;width:2.75rem;height:2.75rem;margin:-.5rem -.6rem 0 0;border:0;border-radius:50%;background:none;color:var(--main);cursor:pointer;display:grid;place-items:center}
+li .more:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+dialog{border:0;border-radius:1rem;padding:1rem;width:min(24rem,calc(100vw - 2rem));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:.6rem;margin-bottom:.75rem}
+dialog .btn{justify-content:center;min-height:3rem;margin-top:.5rem}
 #share{margin-top:1.25rem}
 h2{font-size:1.15rem;margin:3rem 0 .25rem}
 ul{list-style:none;margin:.6rem 0 0;padding:0}
-li{display:grid;grid-template-columns:6.2rem 1fr;gap:1rem;padding:.85rem 0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:6.2rem 1fr auto;gap:.75rem;padding:.85rem 0;border-top:1px solid var(--line)}
 li b{display:block;font-weight:650}
 li time{font-variant-numeric:tabular-nums;line-height:1.5}
 li span{color:var(--soft);font-size:.92rem;display:block}
@@ -69,7 +80,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
   <section id="tonight" hidden>
     <h2 id="when"></h2>
     <ul id="now"></ul>
-    <a href="https://www.hbomax.com/sports/unrivaled" target="_blank" rel="noopener">Watch on HBO Max</a>
+    <a id="watch" href="https://www.hbomax.com/sports/unrivaled" target="_blank" rel="noopener">Watch on HBO Max</a>
   </section>
 
   <fieldset>
@@ -94,15 +105,27 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
     <h2>Next up</h2>
     <p class="quiet" id="zone"></p>
     <ul id="games"></ul>
+    <p class="quiet"><button id="all" type="button">Show every game</button></p>
   </section>
+
+  <p class="quiet" id="install" hidden>Keep it on your phone: <span id="how">tap your browser's Share button, then <b>Add to Home Screen</b>.</span><button id="add-app" type="button" hidden>Add to Home Screen</button></p>
 
   <footer class="quiet">Unofficial fan calendar, not affiliated with Unrivaled. Dates come from the <a href="https://www.unrivaled.basketball/schedule">official schedule</a>.</footer>
 </main>
+<dialog id="card" aria-label="Share this game">
+  <img id="pic" alt="">
+  <button class="btn first" id="send" type="button">Share picture</button>
+  <a class="btn" id="save">Save picture</a>
+  <button class="btn" id="close" type="button">Close</button>
+</dialog>
 <script>
 const base = "https://raw.githubusercontent.com/profnappr/unrivaled-calendar/main/";
 const teams = { Phantom: "👻", Mist: "🌫️", Vinyl: "💿", Breeze: "🍃", Rose: "🌹", "Lunar Owls": "🦉", Hive: "🐝", Laces: "👟" };
 const slug = t => t.toLowerCase().replace(" ", "-");
-const names = Object.keys(teams), asked = location.hash.slice(1).split(",");
+const memory = { get() { try { return localStorage.getItem("teams") || ""; } catch { return ""; } },
+                 set(v) { try { localStorage.setItem("teams", v); } catch {} } };
+// A link that names teams wins; otherwise use what this visitor picked last time.
+const names = Object.keys(teams), asked = (location.hash.slice(1) || memory.get()).split(",");
 let picks = names.filter(t => asked.includes(slug(t))), feed, games = [];
 const $ = id => document.getElementById(id), enc = encodeURIComponent;
 
@@ -127,6 +150,7 @@ for (const t of ["", ...names]) {
   Object.assign(input, { type: "checkbox", value: t });
   input.onchange = () => {
     choose(!t ? [] : input.checked ? [...picks, t] : picks.filter(p => p !== t));
+    memory.set(picks.map(slug).join(","));
     history.replaceState(null, "", picks.length ? "#" + picks.map(slug).join(",") : location.pathname);
   };
   text.textContent = t ? `${teams[t]} ${t}` : "🏀 All teams";
@@ -149,37 +173,121 @@ $("share").onclick = async () => {
 };
 
 const at = s => new Date(s.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, "$1-$2-$3T$4:$5:$6Z"));
-const clock = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const dateOf = e => at(e.start).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+const clock = e => e.tbd ? "Time TBD" : at(e.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 function row(e, whenText, details) {
   const li = document.createElement("li"), when = document.createElement("time"), what = document.createElement("div");
   const add = (box, tag, text) => { const n = document.createElement(tag); n.textContent = text; box.append(n); };
   when.dateTime = at(e.start).toISOString();
   whenText.forEach((t, i) => add(when, i ? "span" : "b", t));
-  add(what, "b", e.title);
+  add(what, "b", e.title.replace(/ (?=\S+$)/, "\u00a0"));  // keep the last icon beside its team
   details.forEach(t => add(what, "span", t));
-  li.append(when, what);
+  const share = document.createElement("button");
+  share.className = "more";
+  share.type = "button";
+  share.setAttribute("aria-label", "Make a picture of " + e.title.replace(/[^\w\s():&-]/g, "").trim());
+  share.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
+  share.onclick = () => showCard(e);
+  li.append(when, what, share);
   return li;
+}
+
+let everything = false, shown = "";
+const days = (a, b) => Math.round((new Date(b).setHours(12, 0, 0, 0) - new Date(a).setHours(12, 0, 0, 0)) / 864e5);
+
+// The chosen teams' games. A matchup with no time yet is listed once as "Time TBD".
+function chosen() {
+  if (!picks.length) return games;
+  const mine = games.filter(e => picks.some(t => e.title.includes(t)));
+  for (const e of games) for (const [a, b] of e.pairs || []) {
+    const uid = a + b + e.day, seen = mine.find(m => m.uid === uid);
+    if (!picks.includes(a) && !picks.includes(b)) continue;
+    if (seen) seen.minutes = (at(e.start) - at(seen.start)) / 6e4 + e.minutes;
+    else mine.push({ ...e, uid, tbd: true, title: `${teams[a]} ${a} vs ${b} ${teams[b]}`, tv: "Channel TBD" });
+  }
+  return mine.sort((x, y) => x.start < y.start ? -1 : 1);
 }
 
 function showGames() {
   const now = new Date();
-  const left = games.filter(e => (!picks.length || picks.some(t => e.title.includes(t))) && +at(e.start) + e.minutes * 6e4 > now);
+  const left = chosen().filter(e => +at(e.start) + e.minutes * 6e4 > now);
   // Today in the visitor's time zone, plus anything still being played after midnight.
   const today = left.filter(e => at(e.start) <= now || at(e.start).toDateString() === now.toDateString());
-  const soon = left.filter(e => !today.includes(e)).slice(0, 4);
+  const later = left.filter(e => !today.includes(e)), soon = everything ? later : later.slice(0, 4);
+  // Redraw only when something changed, so nobody loses their place on the page.
+  const view = JSON.stringify([now.toDateString(), today, soon]);
+  if (view === shown) return;
+  shown = view;
 
-  $("tonight").hidden = !today.length;
-  $("when").textContent = today.some(e => at(e.start).getHours() < 17) ? "Today" : "Tonight";
-  $("now").replaceChildren(...today.map(e => row(e, [clock(at(e.start))], [e.tv])));
+  $("tonight").hidden = !left.length;
+  $("watch").hidden = !today.length;
+  if (today.length) {
+    $("when").textContent = today.some(e => at(e.start).getHours() < 17) ? "Today" : "Tonight";
+    $("now").replaceChildren(...today.map(e => row(e, [clock(e)], [e.tv])));
+  } else if (later.length) {
+    const n = days(now, at(later[0].start)), wait = n === 1 ? "Tomorrow" : `${n} days to go`;
+    $("when").textContent = later[0].uid === games[0].uid ? `Opening night: ${wait.toLowerCase()}` : wait;
+    $("now").replaceChildren(row(later[0], [clock(later[0])], [dateOf(later[0]), later[0].tv]));
+  }
+  $("all").hidden = everything || later.length <= 4;
 
   $("next").hidden = !soon.length;
   $("zone").textContent = "Times shown for " + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ");
   $("games").replaceChildren(...soon.map(e => row(e,
-    [at(e.start).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }), clock(at(e.start))],
+    [dateOf(e), clock(e)],
     [e.tv, e.place])));
 }
 setInterval(showGames, 60000);
+document.addEventListener("visibilitychange", () => document.hidden || showGames());
+$("all").onclick = () => { everything = true; showGames(); $("games").children[4]?.querySelector("button").focus({ preventScroll: true }); };
+
+// A picture of one game, drawn on the visitor's device.
+async function showCard(e) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), d = at(e.start);
+  c.width = 1080; c.height = 1350;
+  g.fillStyle = "#5a2bb8"; g.fillRect(0, 0, 1080, 1350);
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const write = (text, y, size, weight = 400, color = "#fff") => {
+    g.fillStyle = color;
+    do g.font = `${weight} ${size--}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; while (g.measureText(text).width > 940);
+    g.fillText(text, 540, y);
+  };
+  const pair = names.filter(t => e.title.includes(t)).sort((a, b) => e.title.indexOf(a) - e.title.indexOf(b));
+  write(d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }), 130, 54, 600);
+  if (pair.length === 2) {
+    g.font = "250px system-ui, sans-serif";
+    g.fillText(teams[pair[0]], 300, 400); g.fillText(teams[pair[1]], 780, 400);
+    write(pair[0], 630, 120, 800); write("vs", 730, 54, 400, "#e6dbff"); write(pair[1], 835, 120, 800);
+  } else {
+    g.font = "250px system-ui, sans-serif"; g.fillText("🏀", 540, 400);
+    write(e.title.replace(/^\S+ /, ""), 700, 84, 800);
+  }
+  write(e.tbd ? "Time TBD" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), 1000, 84, 700);
+  write(e.tv, 1095, 48, 600); write(e.place, 1165, 42, 400, "#e6dbff");
+  write("Unofficial fan calendar · profnappr.github.io/unrivaled-calendar", 1275, 32, 400, "#e6dbff");
+
+  const blob = await new Promise(done => c.toBlob(done, "image/png")), file = new File([blob], e.uid + ".png", { type: "image/png" });
+  if ($("pic").src) URL.revokeObjectURL($("pic").src);
+  $("pic").src = $("save").href = URL.createObjectURL(blob);
+  $("pic").alt = `${e.title}, ${dateOf(e)}, ${clock(e)}, ${e.tv}`;
+  $("save").download = file.name;
+  $("send").hidden = !navigator.canShare?.({ files: [file] });
+  $("send").onclick = () => navigator.share({ files: [file] }).catch(() => {});
+  $("card").showModal();
+}
+$("close").onclick = () => $("card").close();
+$("card").onclick = ev => ev.target === $("card") && $("card").close();
+
+// Home screen: Android can offer a button, iPhone needs the Share menu.
+const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+$("install").hidden = installed || !/iPhone|iPad/.test(ua);
+addEventListener("beforeinstallprompt", ev => {
+  ev.preventDefault();
+  $("how").hidden = true;
+  $("add-app").hidden = $("install").hidden = false;
+  $("add-app").onclick = () => { ev.prompt(); $("install").hidden = true; };
+});
 
 $("remind").onchange = () => choose(picks);
 choose(picks);

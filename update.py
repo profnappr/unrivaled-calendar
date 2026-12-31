@@ -89,7 +89,7 @@ def parse_night(day, raw):
             if versus:
                 note += "\nPossible matchups:\n" + "\n".join(
                     f"{ICONS[a]} {a} vs {b} {ICONS[b]}" for a, b in versus)
-            out.append({**base, "uid": f"tbd-{day}-{n}", "note": note, "pairs": versus,
+            out.append({**base, "uid": f"tbd-{day}-{n}", "note": note, "pairs": [list(v) for v in versus],
                         "title": f"🏀 Matchup TBD (Game {n})"})
     return out
 
